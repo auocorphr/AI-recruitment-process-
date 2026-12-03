@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>招募設計思考工作坊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}</style>
+<style>
+/* Layout: sticky header + five-stage stepper; whiteboard-dotted canvas beside a facilitator rail (timer, deliverables). */
+:root{
+  --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#EAEEF3; --ink:#17202B; --ink-2:#4D5968; --line:#D6DCE4; --dot:#C3CBD6;
+  --brand:#1F4FD1; --on-sc:#FFFFFF;
+  --emp:#CF4545; --def:#C97A0E; --ide:#23905A; --pro:#2C66D6; --tst:#7350CC;
+  --note-y:#FFE98A; --note-p:#FFC8D5; --note-b:#C6E3FF; --note-g:#CDEEC6; --note-ink:#1D1D1F; --shadow:rgba(20,32,48,.16);
+  --good:#1D7F46; --warn:#A86A0D; --bad:#BF2F2F;
+  --f-display:"Unbounded","Noto Sans TC","Noto Sans SC",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Noto Sans TC","Noto Sans SC",system-ui,sans-serif;
+  --r:10px; --scrim:rgba(12,18,28,.55);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151C; --surface:#18202A; --surface-2:#212A35; --ink:#E7ECF2; --ink-2:#A3AFBE; --line:#2D3845; --dot:#2B3541;
+  --brand:#7FA2FF; --on-sc:#0F141A;
+  --emp:#F07B7B; --def:#F0AF4D; --ide:#55C78C; --pro:#73A1FF; --tst:#AE91FF;
+  --note-y:#EAD670; --note-p:#E7B2C0; --note-b:#A8CCEA; --note-g:#B3D8AD; --shadow:rgba(0,0,0,.45);
+  --good:#55C78C; --warn:#F0AF4D; --bad:#F07B7B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151C; --surface:#18202A; --surface-2:#212A35; --ink:#E7ECF2; --ink-2:#A3AFBE; --line:#2D3845; --dot:#2B3541;
+  --brand:#7FA2FF; --on-sc:#0F141A;
+  --emp:#F07B7B; --def:#F0AF4D; --ide:#55C78C; --pro:#73A1FF; --tst:#AE91FF;
+  --note-y:#EAD670; --note-p:#E7B2C0; --note-b:#A8CCEA; --note-g:#B3D8AD; --shadow:rgba(0,0,0,.45);
+  --good:#55C78C; --warn:#F0AF4D; --bad:#F07B7B; color-scheme:dark}
+:lang(zh-CN){--f-display:"Unbounded","Noto Sans SC",system-ui,sans-serif;--f-body:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.mark{display:grid;grid-template-columns:repeat(5,6px);gap:2px;flex:none}
+.mark i{display:block;height:22px;border-radius:2px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.brand h1{font-family:var(--f-display);font-size:17px;font-weight:700;margin:0;line-height:1.25;letter-spacing:-.01em}
+.brand p{margin:0;font-size:13px;color:var(--ink-2)}
+.badge{font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--ink-2);white-space:nowrap}
+.lang{display:flex;align-items:center;gap:8px}
+.lang label{font-size:12px;color:var(--ink-2)}
+.lang select{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+
+/* Stepper */
+.stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding-block:16px 4px;position:relative}
+.step{display:flex;align-items:center;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0;transition:border-color .15s,transform .15s}
+.step:hover{border-color:var(--c)}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:13px;font-weight:700;border:2px solid var(--c);color:var(--c)}
+.step .t{min-width:0}
+.step .t b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+.step .t span{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.step[aria-current="step"]{border-color:var(--c);box-shadow:inset 0 -3px 0 var(--c)}
+.step[aria-current="step"] .n{background:var(--c);color:var(--on-sc)}
+.flowbar{display:flex;height:4px;border-radius:4px;overflow:hidden;margin-block:4px 0}
+.flowbar i{display:block;height:100%}
+.langnote{margin-top:12px;font-size:13px;background:var(--surface);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;color:var(--ink-2)}
+
+/* Main */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding-block:16px 48px}
+.main{min-width:0}
+.stagehead{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sc);font-weight:600}
+.stagehead h2{font-family:var(--f-display);font-size:clamp(24px,3.2vw,34px);margin:0;line-height:1.15;text-wrap:balance}
+.stagehead p{margin:0;max-width:65ch;color:var(--ink-2);font-size:16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--sc)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.board{background-color:var(--surface);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:18px 18px}
+
+/* Guide */
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.guide h3,.sec h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px;font-weight:600}
+.guide ul,.guide ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.guide ol li::marker{color:var(--sc);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:4px 12px}
+.aitip{grid-column:1/-1;border-left:4px solid var(--sc);background:var(--surface-2);border-radius:0 10px 10px 0;padding:14px 16px}
+.aitip h3{color:var(--sc)}
+.aitip p{margin:0;max-width:75ch}
+
+/* Canvas toolbar */
+.ctool{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;border-radius:7px;padding:6px 12px;font-size:14px;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px var(--shadow);font-weight:500}
+.sample{font-size:12px;color:var(--warn);border:1px solid currentColor;border-radius:99px;padding:2px 10px}
+.hint{font-size:12px;color:var(--ink-2)}
+.sec{margin-bottom:28px}
+.sec:last-child{margin-bottom:0}
+.sec>h3{display:flex;align-items:center;gap:8px;font-size:15px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.sec>h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--sc)}
+
+/* Sticky notes */
+.note{background:var(--note-y);color:var(--note-ink);font-size:13px;line-height:1.45;padding:9px 10px;border-radius:3px;box-shadow:0 2px 5px var(--shadow);min-height:44px;outline:none;word-break:break-word}
+.note:nth-child(3n+2){transform:rotate(-.8deg)}
+.note:nth-child(3n){transform:rotate(.7deg)}
+.note:focus{box-shadow:0 0 0 2px var(--brand),0 3px 8px var(--shadow)}
+.note:empty::before{content:attr(data-ph);opacity:.5}
+.note.ghost{background:transparent;color:var(--ink-2);border:1.5px dashed var(--dot);box-shadow:none;transform:none}
+.note[data-c="p"]{background:var(--note-p)}.note[data-c="b"]{background:var(--note-b)}.note[data-c="g"]{background:var(--note-g)}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.addbtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;font-size:12px;padding:2px 8px;color:var(--ink-2)}
+.addbtn:hover{color:var(--ink);border-color:var(--ink-2)}
+
+/* Empathy map */
+.personas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.persona{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px 6px 6px;text-align:left}
+.persona[aria-pressed="true"]{border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--surface-2);border:2px solid var(--sc);flex:none}
+.persona small{display:block;color:var(--ink-2);font-size:12px;line-height:1.3}
+.persona b{font-size:14px;line-height:1.3}
+.emap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.quad{background:var(--surface);padding:14px;min-width:0}
+.quad.board{background-color:var(--surface)}
+.qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qh b{font-family:var(--f-display);font-size:14px;font-weight:500;color:var(--sc)}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--surface);border:3px solid var(--sc);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:18px;z-index:2;pointer-events:none}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.pg .quad{border:1px solid var(--line);border-radius:12px}
+
+/* Journey */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.jgrid{display:grid;grid-template-columns:128px repeat(6,152px);min-width:1040px}
+.jgrid>div{padding:10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:13px;min-width:0}
+.jgrid .jh{font-weight:600;background:var(--surface-2);font-size:13px}
+.jgrid .rl{font-weight:600;color:var(--ink-2);background:var(--surface-2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.jgrid .ai{color:var(--sc);font-weight:500}
+.jgrid .emo{grid-column:span 6;padding:0}
+.jgrid .emo svg{display:block;width:912px;height:110px}
+.empty{color:var(--ink-2);opacity:.6;font-style:italic}
+
+/* POV */
+.pov{display:flex;flex-direction:column;gap:10px;font-size:16px}
+.pov label{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.pov label span{font-size:13px;color:var(--ink-2);font-weight:600}
+.pov input{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+.pov input:focus{border-color:var(--sc);outline:none}
+.cons{margin-top:14px}
+.cons .chip{border-color:var(--warn);color:var(--warn);background:transparent}
+
+/* HMW */
+.hmw{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hmw li{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.hmw li .q{flex:1;min-width:0}
+.vote{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:4px 10px;font-size:13px;font-variant-numeric:tabular-nums;flex:none}
+.vote:hover{border-color:var(--sc)}
+.dots{display:flex;gap:3px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--sc)}
+.hmwadd{display:flex;gap:8px;margin-top:10px}
+.hmwadd input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:500}
+.btn:hover{border-color:var(--ink-2)}
+.btn.pri{background:var(--sc);border-color:var(--sc);color:var(--on-sc)}
+.btn.pri:hover{filter:brightness(1.05)}
+
+/* Matrix */
+.mx{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 28px;gap:4px}
+.mxy{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-size:12px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;justify-content:center}
+.mxx{grid-column:2;text-align:center;font-size:12px;font-weight:600;color:var(--ink-2)}
+.field{position:relative;aspect-ratio:4/3;max-width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.field .q{padding:10px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.field .q:nth-child(1){border-right:1px dashed var(--dot);border-bottom:1px dashed var(--dot)}
+.field .q:nth-child(2){border-bottom:1px dashed var(--dot);text-align:right;color:var(--good);background:color-mix(in srgb,var(--good) 7%,transparent)}
+.field .q:nth-child(3){border-right:1px dashed var(--dot);align-self:stretch;display:flex;align-items:flex-end}
+.field .q:nth-child(4){display:flex;align-items:flex-end;justify-content:flex-end}
+.mnote{position:absolute;width:clamp(86px,19%,150px);transform:translate(-50%,-50%);font-size:12px;cursor:grab;user-select:none;min-height:0;padding:7px 8px;z-index:1}
+.mnote.drag{cursor:grabbing;z-index:5;box-shadow:0 8px 18px var(--shadow)}
+.mnote em{display:block;font-style:normal;font-size:10px;font-weight:700;color:var(--bad);margin-top:3px}
+
+/* Blueprint */
+.bgrid{display:grid;grid-template-columns:136px repeat(4,200px);min-width:940px}
+.bgrid>div{padding:8px;min-width:0;font-size:13px}
+.bgrid .bh{font-weight:600;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.bgrid .rl{font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center}
+.cell{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);height:100%}
+.lane-ai .cell{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 9%,var(--surface))}
+.lane-cand .cell{background:var(--note-y);color:var(--note-ink);border-color:transparent}
+.hc{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:99px;padding:0 7px}
+.bline{grid-column:1/-1;padding:0 8px!important;font-size:11px!important;color:var(--ink-2);display:flex;align-items:center;gap:8px;letter-spacing:.04em}
+.bline::after{content:"";flex:1;border-top:2px dashed var(--dot)}
+
+/* Test */
+table.tp{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.tp th{text-align:left;background:var(--surface-2);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line)}
+.tp td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tp tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-right:6px}
+.pill.ok{color:var(--good)}.pill.warn{color:var(--warn)}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fgrid .quad{border:1px solid var(--line);border-radius:12px}
+.iter{margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--sc);border-radius:12px;padding:14px 16px}
+.iter p{margin:0;flex:1;min-width:220px}
+
+/* Miro mock */
+.miro{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.mbar .dotz{display:flex;gap:5px}.mbar .dotz i{width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.mbar b{font-weight:600}
+.status{margin-left:auto;font-size:12px;border-radius:99px;padding:2px 10px;border:1px solid var(--line);color:var(--ink-2)}
+.status.on{color:var(--good);border-color:var(--good)}
+.mcanvas{min-height:380px;position:relative;padding:24px;display:flex;align-items:center;justify-content:center}
+.mtools{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px}
+.mtools i{width:22px;height:22px;border-radius:5px;background:var(--surface-2);display:block}
+.mtools i:nth-child(2){background:var(--note-y)}
+.mactions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;width:100%;margin-left:36px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px var(--shadow)}
+.mcard h4{margin:0;font-size:15px}
+.mcard p{margin:0;font-size:13px;color:var(--ink-2)}
+.mcard input{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;width:100%}
+.err{color:var(--bad);font-size:12px;min-height:1em}
+.frames{display:flex;gap:16px;flex-wrap:wrap;margin-left:36px;width:100%}
+.frame{flex:1 1 240px;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:10px;position:relative}
+.frame .ft{position:absolute;top:-20px;left:0;font-size:11px;color:var(--ink-2)}
+.minis{display:flex;flex-wrap:wrap;gap:6px}
+.mini{width:58px;height:46px;font-size:8px;line-height:1.2;padding:4px;overflow:hidden;color:var(--note-ink);border-radius:2px;box-shadow:0 1px 2px var(--shadow)}
+.mfoot{display:flex;gap:10px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line);background:var(--surface)}
+.tboard{border:1px solid var(--sc);border-radius:12px;padding:16px;margin-bottom:20px;display:flex;flex-direction:column;gap:10px}
+.tbh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.tbh code{font-size:12px;color:var(--ink-2);word-break:break-all}
+.tboard p{margin:0;font-size:13px;color:var(--ink-2);max-width:70ch}
+.tbb{display:flex;gap:8px;flex-wrap:wrap}a.btn{text-decoration:none;color:inherit;display:inline-block}a.btn.pri{color:var(--on-sc)}
+.oth{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px;font-weight:600}
+.mdesc{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+
+/* Rail */
+.rail{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 12px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.timer{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:120px;height:120px;flex:none}
+.ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.ring .tt{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-size:22px;font-variant-numeric:tabular-nums}
+.ring.done .tt{color:var(--bad)}
+.tbtns{display:flex;flex-direction:column;gap:6px;flex:1}
+.tbtns .btn{padding:6px 10px;font-size:13px}
+.tsub{font-size:12px;color:var(--ink-2);margin-top:8px}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checks label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.checks input{margin-top:4px;accent-color:var(--sc)}
+.agenda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.agenda li{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.agenda li span:first-child{display:flex;align-items:center;gap:8px}
+.agenda li span:first-child::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+.agenda .tot{border-top:1px solid var(--line);padding-top:6px;font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+
+/* Overview: double diamond */
+.ddscroll{overflow-x:auto}
+.dd{display:block;width:100%;min-width:620px;height:auto}
+.ddp{cursor:pointer;outline:none}
+.ddp polygon{fill-opacity:.16;stroke-width:2;transition:fill-opacity .15s}
+.ddp:hover polygon,.ddp:focus-visible polygon{fill-opacity:.36}
+.ddn{font-family:var(--f-display);font-size:22px;font-weight:700}
+.ddl{font-size:17px;font-weight:600;fill:var(--ink)}
+.ddsp{font-size:13px;letter-spacing:.08em;fill:var(--ink-2);font-weight:600;text-transform:uppercase}
+.ddtick{stroke:var(--dot);stroke-width:2}
+.ddlink{stroke:var(--ink-2);stroke-width:2;stroke-dasharray:4 4}
+.ddm{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.ddmk{font-size:13px;font-weight:600;fill:var(--ink)}
+.ddph{font-size:16px;font-weight:600;fill:var(--ink)}
+.dddir{font-size:12px;fill:var(--ink-2)}
+.ddcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.ddcard{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ddh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ddh b{font-family:var(--f-display);font-size:15px;font-weight:500}
+.ddh span{font-size:12px;color:var(--ink-2)}
+.ddcard p{margin:0;font-size:14px;color:var(--ink-2);flex:1}
+.ddgo{display:flex;flex-wrap:wrap;gap:6px}
+.ddgo .btn{font-size:13px;padding:5px 10px;border-color:var(--sc);color:var(--ink)}
+.syschip{font-size:12px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);display:inline-block}
+.syschip.s-y{background:var(--note-y);color:var(--note-ink);border-color:transparent}
+.syschip.s-g{background:var(--surface-2)}
+.syschip.s-x{background:color-mix(in srgb,var(--tst) 22%,var(--surface));border-color:var(--tst)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.jgrid .pain{color:var(--warn)}
+.jgrid .lk{font-size:12px;color:var(--ink-2)}
+.jh small,.bh small{font-size:11px;color:var(--ink-2);letter-spacing:.06em}
+.lane-break .cell{border:1.5px dashed var(--warn);color:var(--warn);background:transparent}
+.ai-tag{color:var(--sc)}
+.pill.todo{color:var(--ink-2)}
+@media (max-width:900px){.ddcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.ddcards{grid-template-columns:minmax(0,1fr)}}
+/* Header actions, theme, export modal */
+[hidden]{display:none!important}
+.hacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hbtn{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap}
+.hbtn:hover{border-color:var(--ink-2)}
+.modal{position:fixed;inset:0;z-index:60;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.mbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mhead h3{margin:0;font-size:17px}
+.mbox p{margin:0;font-size:14px;color:var(--ink-2)}
+.mbox textarea{width:100%;min-height:320px;flex:1;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;color:var(--ink)}
+.mbtns{display:flex;align-items:center;gap:12px}
+.mboard{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:var(--surface-2)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){
+  .guide,.pg,.fgrid,.mactions{grid-template-columns:minmax(0,1fr)}
+  .emap{grid-template-columns:minmax(0,1fr)}
+  .center{display:none}
+  .pov label{grid-template-columns:minmax(0,1fr);gap:4px}
+  .step{flex-direction:column;align-items:flex-start;gap:6px;padding:8px}
+  .step .t span{display:none}
+  .step .t b{font-size:12px}
+  .mactions,.frames{margin-left:0}
+  .mtools{display:none}
+  .brand p{display:none}
+  .badge{display:none}
+  .brand h1{font-size:15px}
+  .step .t{width:100%}
+  .step .t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .field{aspect-ratio:3/4}
+  .mnote{width:31%;font-size:10.5px;padding:5px 6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>window.HDS_STANDALONE=true</script>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"><i style="background:var(--emp)"></i><i style="background:var(--def)"></i><i style="background:var(--ide)"></i><i style="background:var(--pro)"></i><i style="background:var(--tst)"></i></div>
+    <div style="min-width:0"><h1 id="appName"></h1><p id="topic"></p></div>
+    <span class="badge" id="demoBadge"></span>
+  </div>
+  <div class="hacts"><button class="hbtn" id="themeBtn" type="button"></button><button class="hbtn" id="exportBtn" type="button"></button><div class="lang"><label for="langSel" id="langLabel"></label><select id="langSel"></select></div></div>
+</div></header>
+
+<div class="wrap">
+  <nav class="stepper" id="stepper" aria-label="stages"></nav>
+  <div class="flowbar" id="flowbar" aria-hidden="true"></div>
+  <div id="langnote"></div>
+  <div class="layout">
+    <main class="main" id="main"></main>
+    <aside class="rail" id="rail"></aside>
+  </div>
+</div>
+<div class="modal" id="exportModal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="exTitle"><div class="mhead"><h3 id="exTitle"></h3><button class="hbtn" id="exClose" type="button"></button></div><p id="exDesc"></p><textarea id="exText" readonly spellcheck="false"></textarea><div class="mbtns"><button class="btn pri" id="exCopy" type="button"></button><button class="btn" id="exDl" type="button" hidden></button><span id="exMsg" class="hint"></span></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- i18n ---------- */
+const LANGS=[['tw','繁體中文'],['cn','简体中文'],['en','English'],['es','Español (México)'],['de','Deutsch'],['bg','Български']];
+const HTML_LANG={tw:'zh-Hant-TW',cn:'zh-CN',en:'en',es:'es-MX',de:'de',bg:'bg'};
+const U={
+appName:{tw:'招募設計思考工作坊',cn:'招聘设计思维工作坊',en:'Hiring Design Studio',es:'Estudio de Diseño de Reclutamiento',de:'Recruiting Design Studio',bg:'Студио за дизайн на подбора'},
+topic:{tw:'主題：用 AI 重新設計全球招募任用全流程',cn:'主题：用 AI 重新设计全球招聘录用全流程',en:'Challenge: redesign global recruiting and hiring end to end with AI',es:'Reto: rediseñar de principio a fin el reclutamiento y la contratación global con IA',de:'Aufgabe: globales Recruiting und Einstellung mit KI durchgängig neu gestalten',bg:'Предизвикателство: преосмисляне на глобалния подбор и наемане с ИИ от край до край'},
+demo:{tw:'模擬 Demo',cn:'模拟 Demo',en:'Demo',es:'Demo',de:'Demo',bg:'Демо'},
+langLabel:{tw:'語言',cn:'语言',en:'Language',es:'Idioma',de:'Sprache',bg:'Език'},
+empathize:{tw:'同理',cn:'同理',en:'Empathize',es:'Empatizar',de:'Empathie',bg:'Емпатия'},
+define:{tw:'定義',cn:'定义',en:'Define',es:'Definir',de:'Definieren',bg:'Дефиниране'},
+ideate:{tw:'發想',cn:'构思',en:'Ideate',es:'Idear',de:'Ideen finden',bg:'Идеи'},
+prototype:{tw:'原型',cn:'原型',en:'Prototype',es:'Prototipar',de:'Prototyp',bg:'Прототип'},
+test:{tw:'測試',cn:'测试',en:'Test',es:'Probar',de:'Testen',bg:'Тестване'},
+stageOf:{tw:'第 {n} / 5 階段',cn:'第 {n} / 5 阶段',en:'Stage {n} of 5',es:'Etapa {n} de 5',de:'Phase {n} von 5',bg:'Етап {n} от 5'},
+min:{tw:'{n} 分鐘',cn:'{n} 分钟',en:'{n} min',es:'{n} min',de:'{n} Min.',bg:'{n} мин'},
+guide:{tw:'說明',cn:'说明',en:'Guide',es:'Guía',de:'Leitfaden',bg:'Ръководство'},
+canvas:{tw:'工作板',cn:'工作板',en:'Canvas',es:'Lienzo',de:'Arbeitsfläche',bg:'Платно'},
+miro:{tw:'Miro 白板',cn:'Miro 白板',en:'Miro board',es:'Pizarra Miro',de:'Miro-Board',bg:'Табло в Miro'},
+blank:{tw:'空白模板',cn:'空白模板',en:'Blank template',es:'Plantilla en blanco',de:'Leere Vorlage',bg:'Празен шаблон'},
+example:{tw:'招募範例',cn:'招聘范例',en:'Hiring example',es:'Ejemplo de reclutamiento',de:'Recruiting-Beispiel',bg:'Пример от подбора'},
+sample:{tw:'依現行流程圖推測，待團隊驗證',cn:'依现行流程图推测，待团队验证',en:'Inferred from the current process chart; to be validated by the team',es:'Inferido del diagrama de proceso actual; el equipo debe validarlo',de:'Aus dem aktuellen Prozessbild abgeleitet; vom Team zu prüfen',bg:'Изведено от текущата схема на процеса; екипът трябва да го потвърди'},
+sysRow:{tw:'系統',cn:'系统',en:'Systems',es:'Sistemas',de:'Systeme',bg:'Системи'},
+smooth:{tw:'順暢度（推測）',cn:'顺畅度（推测）',en:'Smoothness (assumed)',es:'Fluidez (supuesta)',de:'Reibungslosigkeit (angenommen)',bg:'Плавност (предположение)'},
+links:{tw:'支線／關聯功能',cn:'支线／关联功能',en:'Linked features',es:'Funciones vinculadas',de:'Verknüpfte Funktionen',bg:'Свързани функции'},
+lgY:{tw:'e-offering 系統功能',cn:'e-offering 系统功能',en:'e-offering feature',es:'Función de e-offering',de:'e-offering-Funktion',bg:'Функция на e-offering'},
+lgG:{tw:'其他內部系統',cn:'其他内部系统',en:'Other internal system',es:'Otro sistema interno',de:'Anderes internes System',bg:'Друга вътрешна система'},
+lgX:{tw:'外部系統',cn:'外部系统',en:'External system',es:'Sistema externo',de:'Externes System',bg:'Външна система'},
+laneActor:{tw:'主管／候選人',cn:'主管／候选人',en:'Manager / candidate',es:'Gerente / candidato',de:'Führungskraft / Kandidat',bg:'Мениджър / кандидат'},
+laneHR:{tw:'招募 HR 作業',cn:'招聘 HR 作业',en:'Recruiting HR work',es:'Trabajo de RR. HH.',de:'HR-Tätigkeit',bg:'Работа на HR'},
+laneBreak:{tw:'系統斷點',cn:'系统断点',en:'System gaps',es:'Brechas entre sistemas',de:'Systembrüche',bg:'Пропуски между системите'},
+bpCur:{tw:'現況',cn:'现况',en:'Current state',es:'Estado actual',de:'Ist-Zustand',bg:'Текущо състояние'},
+bpFut:{tw:'未來版（AI 介入）',cn:'未来版（AI 介入）',en:'Future state with AI',es:'Estado futuro con IA',de:'Soll-Zustand mit KI',bg:'Бъдещо състояние с ИИ'},
+todo:{tw:'待測試',cn:'待测试',en:'To be tested',es:'Por probar',de:'Noch zu testen',bg:'Предстои тест'},
+export:{tw:'匯出',cn:'导出',en:'Export',es:'Exportar',de:'Exportieren',bg:'Експорт'},
+exportTitle:{tw:'匯出工作坊紀錄（Markdown）',cn:'导出工作坊记录（Markdown）',en:'Export workshop notes (Markdown)',es:'Exportar notas del taller (Markdown)',de:'Workshop-Notizen exportieren (Markdown)',bg:'Експорт на бележките от уъркшопа (Markdown)'},
+exportDesc:{tw:'內容包含五個階段目前畫面上的所有便利貼、表格、HMW 投票與矩陣位置。複製後存成 .md 檔，放進 GitHub repo 的 workshops/ 資料夾，就能留下版本紀錄。',cn:'内容包含五个阶段当前画面上的所有便利贴、表格、HMW 投票与矩阵位置。复制后存成 .md 文件，放进 GitHub repo 的 workshops/ 文件夹，就能留下版本记录。',en:'Includes every sticky note, table, HMW vote and matrix position across the five stages. Copy it into a .md file in the repo\'s workshops/ folder to keep a versioned record on GitHub.',es:'Incluye todas las notas, tablas, votos HMW y posiciones de la matriz de las cinco etapas. Cópialo en un archivo .md dentro de la carpeta workshops/ del repositorio para guardar un historial en GitHub.',de:'Enthält alle Notizen, Tabellen, HMW-Stimmen und Matrixpositionen der fünf Phasen. In eine .md-Datei im Ordner workshops/ des Repos kopieren, um sie versioniert auf GitHub zu speichern.',bg:'Съдържа всички бележки, таблици, гласове за HMW и позиции в матрицата от петте етапа. Копирайте ги в .md файл в папка workshops/ на хранилището, за да пазите история в GitHub.'},
+download:{tw:'下載 .md',cn:'下载 .md',en:'Download .md',es:'Descargar .md',de:'.md herunterladen',bg:'Изтегли .md'},
+copy:{tw:'複製',cn:'复制',en:'Copy',es:'Copiar',de:'Kopieren',bg:'Копирай'},
+copied:{tw:'已複製',cn:'已复制',en:'Copied',es:'Copiado',de:'Kopiert',bg:'Копирано'},
+copyFail:{tw:'無法自動複製，已全選文字，請按 Ctrl+C（Mac：⌘+C）',cn:'无法自动复制，已全选文字，请按 Ctrl+C（Mac：⌘+C）',en:'Could not copy automatically. The text is selected; press Ctrl+C (⌘+C on Mac).',es:'No se pudo copiar automáticamente. El texto está seleccionado; pulsa Ctrl+C (⌘+C en Mac).',de:'Automatisches Kopieren nicht möglich. Text ist markiert; Strg+C (⌘+C am Mac) drücken.',bg:'Неуспешно автоматично копиране. Текстът е маркиран; натиснете Ctrl+C (⌘+C на Mac).'},
+close:{tw:'關閉',cn:'关闭',en:'Close',es:'Cerrar',de:'Schließen',bg:'Затвори'},
+exportDate:{tw:'匯出時間',cn:'导出时间',en:'Exported',es:'Exportado',de:'Exportiert',bg:'Експортирано'},
+modeLbl:{tw:'模式',cn:'模式',en:'Mode',es:'Modo',de:'Modus',bg:'Режим'},
+done:{tw:'已完成',cn:'已完成',en:'Done',es:'Hecho',de:'Erledigt',bg:'Готово'},
+themeAuto:{tw:'◐ 跟隨系統',cn:'◐ 跟随系统',en:'◐ System',es:'◐ Sistema',de:'◐ System',bg:'◐ Системна'},
+themeLight:{tw:'☀ 日間',cn:'☀ 日间',en:'☀ Light',es:'☀ Claro',de:'☀ Hell',bg:'☀ Светла'},
+themeDark:{tw:'☾ 夜間',cn:'☾ 夜间',en:'☾ Dark',es:'☾ Oscuro',de:'☾ Dunkel',bg:'☾ Тъмна'},
+themeLbl:{tw:'切換日／夜間模式',cn:'切换日／夜间模式',en:'Switch light or dark mode',es:'Cambiar modo claro u oscuro',de:'Hell- oder Dunkelmodus wechseln',bg:'Смяна на светъл или тъмен режим'},
+overview:{tw:'總覽',cn:'总览',en:'Overview',es:'Resumen',de:'Überblick',bg:'Обзор'},
+ddShort:{tw:'雙鑽石',cn:'双钻石',en:'Double Diamond',es:'Doble diamante',de:'Double Diamond',bg:'Двоен диамант'},
+ddTitle:{tw:'先找對問題，再把問題做對',cn:'先找对问题，再把问题做对',en:'Find the right problem, then solve it right',es:'Encontrar el problema correcto y luego resolverlo bien',de:'Erst das richtige Problem finden, dann es richtig lösen',bg:'Намерете правилния проблем, после го решете правилно'},
+ddIntro:{tw:'兩顆鑽石代表兩次「發散 → 收斂」。第一顆在問題空間：先廣泛了解招募流程裡的人與斷點，再收斂成一個要解的問題。第二顆在解決空間：大量發想 AI 可以怎麼介入，再收斂成經過測試的方案。點圖上任一塊，就能進入對應的步驟。',cn:'两颗钻石代表两次「发散 → 收敛」。第一颗在问题空间：先广泛了解招聘流程里的人与断点，再收敛成一个要解决的问题。第二颗在解决空间：大量构思 AI 可以怎么介入，再收敛成经过测试的方案。点图上任一块，就能进入对应的步骤。',en:'Each diamond is one round of going wide, then narrowing down. The first is the problem space: understand the people and gaps in the hiring flow, then settle on one problem to solve. The second is the solution space: generate many ways AI could step in, then narrow to a tested solution. Click any part of the diagram to open that stage.',es:'Cada diamante es una ronda de abrir y luego enfocar. El primero es el espacio del problema: entender a las personas y las brechas del proceso de contratación y elegir un problema. El segundo es el espacio de la solución: generar muchas formas en que la IA puede ayudar y llegar a una solución probada. Haz clic en cualquier parte del diagrama para abrir esa etapa.',de:'Jeder Diamant ist eine Runde aus Öffnen und Fokussieren. Der erste ist der Problemraum: Menschen und Brüche im Einstellungsprozess verstehen und ein Problem festlegen. Der zweite ist der Lösungsraum: viele Möglichkeiten für KI entwickeln und auf eine getestete Lösung eingrenzen. Klicken Sie auf einen Teil des Diagramms, um die Phase zu öffnen.',bg:'Всеки диамант е един кръг на разширяване и после стесняване. Първият е пространството на проблема: разбираме хората и пропуските в процеса на наемане и избираме един проблем. Вторият е пространството на решението: генерираме много начини, по които ИИ може да помогне, и стигаме до тествано решение. Кликнете върху част от диаграмата, за да отворите етапа.'},
+problemSpace:{tw:'問題空間',cn:'问题空间',en:'Problem space',es:'Espacio del problema',de:'Problemraum',bg:'Пространство на проблема'},
+solutionSpace:{tw:'解決空間',cn:'解决空间',en:'Solution space',es:'Espacio de la solución',de:'Lösungsraum',bg:'Пространство на решението'},
+diverge:{tw:'發散',cn:'发散',en:'Diverge',es:'Divergir',de:'Öffnen',bg:'Разширяване'},
+converge:{tw:'收斂',cn:'收敛',en:'Converge',es:'Converger',de:'Fokussieren',bg:'Стесняване'},
+ddDiscover:{tw:'探索',cn:'探索',en:'Discover',es:'Descubrir',de:'Entdecken',bg:'Откриване'},
+ddDefine:{tw:'定義',cn:'定义',en:'Define',es:'Definir',de:'Definieren',bg:'Дефиниране'},
+ddDevelop:{tw:'發展',cn:'发展',en:'Develop',es:'Desarrollar',de:'Entwickeln',bg:'Разработване'},
+ddDeliver:{tw:'交付',cn:'交付',en:'Deliver',es:'Entregar',de:'Umsetzen',bg:'Доставяне'},
+ddChallenge:{tw:'挑戰',cn:'挑战',en:'Challenge',es:'Reto',de:'Aufgabe',bg:'Предизвикателство'},
+ddProblem:{tw:'問題定義',cn:'问题定义',en:'Problem',es:'Problema',de:'Problem',bg:'Проблем'},
+ddSolution:{tw:'方案',cn:'方案',en:'Solution',es:'Solución',de:'Lösung',bg:'Решение'},
+startBtn:{tw:'從步驟 1「同理」開始 →',cn:'从步骤 1「同理」开始 →',en:'Start with stage 1, Empathize →',es:'Empezar por la etapa 1, Empatizar →',de:'Mit Phase 1 beginnen: Empathie →',bg:'Започнете с етап 1: Емпатия →'},
+editHint:{tw:'便利貼可直接點擊編輯',cn:'便利贴可直接点击编辑',en:'Click any sticky note to edit it',es:'Haz clic en una nota para editarla',de:'Notiz anklicken zum Bearbeiten',bg:'Кликнете бележка, за да я редактирате'},
+dragHint:{tw:'拖曳便利貼調整位置',cn:'拖拽便利贴调整位置',en:'Drag notes to reposition them',es:'Arrastra las notas para moverlas',de:'Notizen zum Verschieben ziehen',bg:'Плъзнете бележките, за да ги преместите'},
+keyQ:{tw:'關鍵問題',cn:'关键问题',en:'Key questions',es:'Preguntas clave',de:'Leitfragen',bg:'Ключови въпроси'},
+steps:{tw:'進行步驟',cn:'进行步骤',en:'How to run it',es:'Cómo realizarlo',de:'Ablauf',bg:'Как да се проведе'},
+outputs:{tw:'產出物',cn:'产出物',en:'Deliverables',es:'Entregables',de:'Ergebnisse',bg:'Резултати'},
+aiRole:{tw:'AI 在這個階段怎麼幫忙',cn:'AI 在这个阶段怎么帮忙',en:'Where AI helps in this stage',es:'Cómo ayuda la IA en esta etapa',de:'Wie KI in dieser Phase hilft',bg:'Как помага ИИ на този етап'},
+timer:{tw:'計時器',cn:'计时器',en:'Timer',es:'Temporizador',de:'Timer',bg:'Таймер'},
+start:{tw:'開始',cn:'开始',en:'Start',es:'Iniciar',de:'Start',bg:'Старт'},
+pause:{tw:'暫停',cn:'暂停',en:'Pause',es:'Pausar',de:'Pause',bg:'Пауза'},
+reset:{tw:'重設',cn:'重置',en:'Reset',es:'Reiniciar',de:'Zurücksetzen',bg:'Нулиране'},
+add5:{tw:'+5 分鐘',cn:'+5 分钟',en:'+5 min',es:'+5 min',de:'+5 Min.',bg:'+5 мин'},
+timeUp:{tw:'「{s}」時間到！',cn:'「{s}」时间到！',en:'Time is up for {s}!',es:'¡Se acabó el tiempo de {s}!',de:'Zeit für {s} ist um!',bg:'Времето за {s} изтече!'},
+suggested:{tw:'建議時長 {n} 分鐘',cn:'建议时长 {n} 分钟',en:'Suggested: {n} min',es:'Sugerido: {n} min',de:'Empfohlen: {n} Min.',bg:'Препоръчано: {n} мин'},
+agenda:{tw:'工作坊流程',cn:'工作坊流程',en:'Workshop agenda',es:'Agenda del taller',de:'Workshop-Ablauf',bg:'Програма на уъркшопа'},
+total:{tw:'合計',cn:'合计',en:'Total',es:'Total',de:'Gesamt',bg:'Общо'},
+prev:{tw:'← 上一階段',cn:'← 上一阶段',en:'← Previous stage',es:'← Etapa anterior',de:'← Vorherige Phase',bg:'← Предишен етап'},
+next:{tw:'下一階段 →',cn:'下一阶段 →',en:'Next stage →',es:'Siguiente etapa →',de:'Nächste Phase →',bg:'Следващ етап →'},
+add:{tw:'+ 新增',cn:'+ 新增',en:'+ Add',es:'+ Agregar',de:'+ Neu',bg:'+ Добави'},
+addBtn:{tw:'加入',cn:'加入',en:'Add',es:'Agregar',de:'Hinzufügen',bg:'Добави'},
+newNote:{tw:'輸入內容…',cn:'输入内容…',en:'Type here…',es:'Escribe aquí…',de:'Hier tippen…',bg:'Пишете тук…'},
+hmwPh:{tw:'我們可以如何…？',cn:'我们可以如何…？',en:'How might we…?',es:'¿Cómo podríamos…?',de:'Wie könnten wir…?',bg:'Как бихме могли…?'},
+votes:{tw:'票',cn:'票',en:'votes',es:'votos',de:'Stimmen',bg:'гласа'},
+persona:{tw:'人物誌',cn:'人物志',en:'Persona',es:'Persona',de:'Persona',bg:'Персона'},
+empathy:{tw:'同理心地圖',cn:'同理心地图',en:'Empathy map',es:'Mapa de empatía',de:'Empathy Map',bg:'Карта на емпатията'},
+journey:{tw:'招募流程旅程地圖',cn:'招聘流程旅程地图',en:'Hiring process journey map',es:'Mapa del recorrido de contratación',de:'Journey Map des Einstellungsprozesses',bg:'Карта на процеса на наемане'},
+pov:{tw:'觀點陳述（POV）',cn:'观点陈述（POV）',en:'Point-of-view statement',es:'Declaración de punto de vista',de:'Point-of-View-Aussage',bg:'Твърдение за гледна точка'},
+hmw:{tw:'HMW「我們可以如何…」',cn:'HMW「我们可以如何…」',en:'How might we…',es:'¿Cómo podríamos…?',de:'Wie könnten wir…?',bg:'Как бихме могли…'},
+matrix:{tw:'AI 介入點優先矩陣',cn:'AI 介入点优先矩阵',en:'AI opportunity priority matrix',es:'Matriz de prioridad de oportunidades de IA',de:'Prioritätsmatrix für KI-Einsatz',bg:'Матрица за приоритет на ИИ'},
+blueprint:{tw:'未來版服務藍圖',cn:'未来版服务蓝图',en:'Future-state service blueprint',es:'Blueprint de servicio futuro',de:'Service Blueprint (Soll-Zustand)',bg:'Сервизен план (бъдещо състояние)'},
+testplan:{tw:'測試計畫與結果',cn:'测试计划与结果',en:'Test plan and results',es:'Plan y resultados de prueba',de:'Testplan und Ergebnisse',bg:'План и резултати от тестването'},
+feedback:{tw:'回饋捕捉表',cn:'反馈捕捉表',en:'Feedback capture grid',es:'Matriz de retroalimentación',de:'Feedback-Raster',bg:'Таблица за обратна връзка'},
+says:{tw:'說',cn:'说',en:'Says',es:'Dice',de:'Sagt',bg:'Казва'},
+thinks:{tw:'想',cn:'想',en:'Thinks',es:'Piensa',de:'Denkt',bg:'Мисли'},
+does:{tw:'做',cn:'做',en:'Does',es:'Hace',de:'Tut',bg:'Прави'},
+feels:{tw:'感受',cn:'感受',en:'Feels',es:'Siente',de:'Fühlt',bg:'Чувства'},
+pains:{tw:'痛點',cn:'痛点',en:'Pains',es:'Dolores',de:'Schmerzpunkte',bg:'Болки'},
+gains:{tw:'期待',cn:'期待',en:'Gains',es:'Ganancias',de:'Gewinne',bg:'Ползи'},
+actions:{tw:'行動',cn:'行动',en:'Actions',es:'Acciones',de:'Aktionen',bg:'Действия'},
+touch:{tw:'接觸點',cn:'接触点',en:'Touchpoints',es:'Puntos de contacto',de:'Kontaktpunkte',bg:'Точки на контакт'},
+emotion:{tw:'情緒',cn:'情绪',en:'Emotion',es:'Emoción',de:'Emotion',bg:'Емоция'},
+aiOpp:{tw:'AI 機會',cn:'AI 机会',en:'AI opportunity',es:'Oportunidad de IA',de:'KI-Chance',bg:'Възможност за ИИ'},
+emoHint:{tw:'在這裡畫出情緒高低（1–5）',cn:'在这里画出情绪高低（1–5）',en:'Plot the emotional highs and lows here (1–5)',es:'Traza aquí los altibajos emocionales (1–5)',de:'Emotionale Hochs und Tiefs hier einzeichnen (1–5)',bg:'Нанесете емоционалните върхове и спадове (1–5)'},
+j0:{tw:'人力預算',cn:'人力预算',en:'Headcount budget',es:'Presupuesto de plantilla',de:'Personalbudget',bg:'Бюджет за персонал'},
+j1:{tw:'用人作業',cn:'用人作业',en:'Requisition',es:'Requisición',de:'Stellenanforderung',bg:'Заявка за наемане'},
+j2:{tw:'履歷篩選／面談',cn:'简历筛选／面谈',en:'Screening & interviews',es:'Filtro y entrevistas',de:'Vorauswahl & Interviews',bg:'Подбор и интервюта'},
+j3:{tw:'核薪作業',cn:'核薪作业',en:'Pay & offer',es:'Compensación y oferta',de:'Vergütung & Angebot',bg:'Заплащане и оферта'},
+j4:{tw:'錄用報到',cn:'录用报到',en:'Hire & onboarding',es:'Contratación e ingreso',de:'Einstellung & Onboarding',bg:'Наемане и въвеждане'},
+povUser:{tw:'使用者',cn:'用户',en:'User',es:'Usuario',de:'Nutzer',bg:'Потребител'},
+povNeed:{tw:'需要',cn:'需要',en:'Needs',es:'Necesita',de:'Braucht',bg:'Нуждае се от'},
+povWhy:{tw:'因為（洞察）',cn:'因为（洞察）',en:'Because (insight)',es:'Porque (insight)',de:'Weil (Erkenntnis)',bg:'Защото (прозрение)'},
+constraints:{tw:'限制條件',cn:'限制条件',en:'Constraints',es:'Restricciones',de:'Rahmenbedingungen',bg:'Ограничения'},
+impact:{tw:'影響力 →',cn:'影响力 →',en:'Impact →',es:'Impacto →',de:'Wirkung →',bg:'Въздействие →'},
+feas:{tw:'可行性 →',cn:'可行性 →',en:'Feasibility →',es:'Viabilidad →',de:'Umsetzbarkeit →',bg:'Осъществимост →'},
+qBets:{tw:'策略投資',cn:'战略投资',en:'Big bets',es:'Grandes apuestas',de:'Große Wetten',bg:'Големи залози'},
+qQuick:{tw:'快速見效',cn:'快速见效',en:'Quick wins',es:'Logros rápidos',de:'Quick Wins',bg:'Бързи победи'},
+qLater:{tw:'暫緩',cn:'暂缓',en:'Not now',es:'Por ahora no',de:'Später',bg:'Не сега'},
+qFill:{tw:'順手做',cn:'顺手做',en:'Fill-ins',es:'Complementos',de:'Lückenfüller',bg:'Допълнения'},
+laneCand:{tw:'候選人行動',cn:'候选人行动',en:'Candidate actions',es:'Acciones del candidato',de:'Aktionen Kandidat',bg:'Действия на кандидата'},
+laneFront:{tw:'前台接觸點',cn:'前台接触点',en:'Frontstage',es:'Frontstage',de:'Frontstage',bg:'Видима част'},
+laneAI:{tw:'AI 介入',cn:'AI 介入',en:'AI layer',es:'Capa de IA',de:'KI-Ebene',bg:'Слой ИИ'},
+laneBack:{tw:'後台作業',cn:'后台作业',en:'Backstage',es:'Backstage',de:'Backstage',bg:'Задкулисие'},
+laneSys:{tw:'支援系統',cn:'支援系统',en:'Support systems',es:'Sistemas de soporte',de:'Systeme',bg:'Поддържащи системи'},
+lineInt:{tw:'互動線',cn:'互动线',en:'Line of interaction',es:'Línea de interacción',de:'Interaktionslinie',bg:'Линия на взаимодействие'},
+lineVis:{tw:'可見線',cn:'可见线',en:'Line of visibility',es:'Línea de visibilidad',de:'Sichtbarkeitslinie',bg:'Линия на видимост'},
+humanCheck:{tw:'人工把關',cn:'人工把关',en:'Human check',es:'Revisión humana',de:'Menschliche Prüfung',bg:'Човешка проверка'},
+who:{tw:'測試對象',cn:'测试对象',en:'Who',es:'Quién',de:'Wer',bg:'Кой'},
+task:{tw:'任務',cn:'任务',en:'Task',es:'Tarea',de:'Aufgabe',bg:'Задача'},
+metric:{tw:'成功指標',cn:'成功指标',en:'Success metric',es:'Métrica de éxito',de:'Erfolgskennzahl',bg:'Метрика за успех'},
+result:{tw:'結果',cn:'结果',en:'Result',es:'Resultado',de:'Ergebnis',bg:'Резултат'},
+pass:{tw:'達標',cn:'达标',en:'Met',es:'Cumplido',de:'Erreicht',bg:'Постигнато'},
+partial:{tw:'待改善',cn:'待改善',en:'Needs work',es:'Por mejorar',de:'Nachbessern',bg:'За подобрение'},
+like:{tw:'喜歡',cn:'喜欢',en:'Like',es:'Me gusta',de:'Gefällt',bg:'Харесва'},
+wish:{tw:'希望',cn:'希望',en:'Wish',es:'Me gustaría',de:'Wünsche',bg:'Желания'},
+question:{tw:'疑問',cn:'疑问',en:'Questions',es:'Preguntas',de:'Fragen',bg:'Въпроси'},
+idea:{tw:'新點子',cn:'新点子',en:'Ideas',es:'Ideas',de:'Ideen',bg:'Идеи'},
+iterate:{tw:'回到「定義」再跑一輪',cn:'回到「定义」再跑一轮',en:'Loop back to Define',es:'Volver a Definir',de:'Zurück zu Definieren',bg:'Обратно към Дефиниране'},
+miroTitle:{tw:'連結 Miro 白板',cn:'连接 Miro 白板',en:'Connect a Miro board',es:'Conecta una pizarra de Miro',de:'Miro-Board verbinden',bg:'Свържете табло в Miro'},
+miroDesc:{tw:'正式版會透過 Miro API 嵌入白板，並自動建立本階段的模板。這裡是模擬畫面，不會真的連到 Miro。',cn:'正式版会通过 Miro API 嵌入白板，并自动创建本阶段的模板。这里是模拟画面，不会真的连接到 Miro。',en:'The full version will embed boards through the Miro API and create this stage\'s template automatically. This is a simulation and does not connect to Miro.',es:'La versión completa insertará pizarras con la API de Miro y creará automáticamente la plantilla de esta etapa. Esto es una simulación y no se conecta a Miro.',de:'Die Vollversion bettet Boards über die Miro-API ein und legt die Vorlage dieser Phase automatisch an. Dies ist eine Simulation ohne echte Verbindung zu Miro.',bg:'Пълната версия ще вгражда табла чрез Miro API и автоматично ще създава шаблона за етапа. Това е симулация без реална връзка с Miro.'},
+miroCreate:{tw:'一鍵建立模板',cn:'一键创建模板',en:'Create template in one click',es:'Crear plantilla con un clic',de:'Vorlage mit einem Klick anlegen',bg:'Създай шаблон с едно кликване'},
+miroCreateDesc:{tw:'在新白板上建立：{t}',cn:'在新白板上创建：{t}',en:'Creates on a new board: {t}',es:'Crea en una pizarra nueva: {t}',de:'Legt auf neuem Board an: {t}',bg:'Създава в ново табло: {t}'},
+miroEmbed:{tw:'嵌入既有白板',cn:'嵌入现有白板',en:'Embed an existing board',es:'Insertar una pizarra existente',de:'Bestehendes Board einbetten',bg:'Вградете съществуващо табло'},
+miroEmbedDesc:{tw:'貼上團隊已在使用的白板連結。',cn:'粘贴团队已在使用的白板链接。',en:'Paste the link of a board your team already uses.',es:'Pega el enlace de una pizarra que tu equipo ya usa.',de:'Link eines Boards einfügen, das Ihr Team schon nutzt.',bg:'Поставете връзка към табло, което екипът вече ползва.'},
+miroBad:{tw:'請貼上 miro.com/app/board/ 開頭的網址',cn:'请粘贴 miro.com/app/board/ 开头的网址',en:'Paste a link that starts with miro.com/app/board/',es:'Pega un enlace que empiece con miro.com/app/board/',de:'Bitte einen Link mit miro.com/app/board/ einfügen',bg:'Поставете връзка, започваща с miro.com/app/board/'},
+embedBtn:{tw:'嵌入',cn:'嵌入',en:'Embed',es:'Insertar',de:'Einbetten',bg:'Вгради'},
+creating:{tw:'建立中…',cn:'创建中…',en:'Creating…',es:'Creando…',de:'Wird angelegt…',bg:'Създаване…'},
+notConnected:{tw:'未連結',cn:'未连接',en:'Not connected',es:'Sin conectar',de:'Nicht verbunden',bg:'Не е свързано'},
+created:{tw:'已建立（模擬）',cn:'已创建（模拟）',en:'Created (simulated)',es:'Creada (simulación)',de:'Angelegt (Simulation)',bg:'Създадено (симулация)'},
+embedded:{tw:'已嵌入（模擬）',cn:'已嵌入（模拟）',en:'Embedded (simulated)',es:'Insertada (simulación)',de:'Eingebettet (Simulation)',bg:'Вградено (симулация)'},
+sync:{tw:'同步便利貼回平台',cn:'同步便利贴回平台',en:'Sync notes back',es:'Sincronizar notas',de:'Notizen zurückholen',bg:'Синхронизирай бележките'},
+synced:{tw:'已同步 {n} 張便利貼（模擬）',cn:'已同步 {n} 张便利贴（模拟）',en:'Synced {n} sticky notes (simulated)',es:'{n} notas sincronizadas (simulación)',de:'{n} Notizen synchronisiert (Simulation)',bg:'Синхронизирани {n} бележки (симулация)'},
+disconnect:{tw:'中斷連結',cn:'断开连接',en:'Disconnect',es:'Desconectar',de:'Trennen',bg:'Прекъсни'},
+boardName:{tw:'招募再設計｜{s}',cn:'招聘再设计｜{s}',en:'Hiring redesign | {s}',es:'Rediseño de reclutamiento | {s}',de:'Recruiting-Redesign | {s}',bg:'Преосмисляне на подбора | {s}'},
+teamBoard:{tw:'團隊白板',cn:'团队白板',en:'Team board',es:'Pizarra del equipo',de:'Team-Board',bg:'Табло на екипа'},
+teamBoardDesc:{tw:'這是你們的 Miro 白板。這個預覽頁的安全規則不允許內嵌其他網站，所以這裡改用按鈕開啟；正式平台會直接把白板嵌在這個位置。',cn:'这是你们的 Miro 白板。这个预览页的安全规则不允许内嵌其他网站，所以这里改用按钮打开；正式平台会直接把白板嵌在这个位置。',en:'This is your team\'s Miro board. This preview page is not allowed to embed other websites, so it opens in a new tab instead. The real platform will show the board right here.',es:'Esta es la pizarra de Miro de tu equipo. Esta vista previa no permite insertar otros sitios, así que se abre en una pestaña nueva. La plataforma real mostrará la pizarra aquí.',de:'Das ist das Miro-Board Ihres Teams. Diese Vorschau darf keine anderen Websites einbetten, daher öffnet es sich in einem neuen Tab. Die echte Plattform zeigt das Board direkt hier.',bg:'Това е таблото в Miro на вашия екип. Този преглед не може да вгражда други сайтове, затова се отваря в нов раздел. Истинската платформа ще показва таблото тук.'},
+openMiro:{tw:'在 Miro 開啟 ↗',cn:'在 Miro 打开 ↗',en:'Open in Miro ↗',es:'Abrir en Miro ↗',de:'In Miro öffnen ↗',bg:'Отвори в Miro ↗'},
+openView:{tw:'唯讀檢視 ↗',cn:'只读查看 ↗',en:'View only ↗',es:'Solo ver ↗',de:'Nur ansehen ↗',bg:'Само преглед ↗'},
+otherBoards:{tw:'其他白板',cn:'其他白板',en:'Other boards',es:'Otras pizarras',de:'Weitere Boards',bg:'Други табла'},
+langNote:{cn:'Demo 阶段：界面已切换为简体中文，工作坊内容暂以繁体中文显示。',es:'Demo: la interfaz está en español; por ahora el contenido del taller se muestra en inglés.',de:'Demo: Die Oberfläche ist auf Deutsch, die Workshop-Inhalte erscheinen vorerst auf Englisch.',bg:'Демо: интерфейсът е на български, а съдържанието на уъркшопа засега е на английски.'}
+};
+let lang='tw';
+try{const s=localStorage.getItem('hds-lang');if(s&&U.appName[s])lang=s}catch(e){}
+function tr(o,v){if(o==null)return'';if(typeof o==='string')return fill(o,v);let s=o[lang];if(s==null)s=lang==='cn'?o.tw:o.en;if(s==null)s=o.tw||o.en||'';return fill(s,v)}
+function fill(s,v){return v?s.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m):s}
+function u(k,v){return tr(U[k],v)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const T=(tw,en)=>({tw,en});
+
+/* ---------- Stage content ---------- */
+const STAGES=[
+{id:'empathize',c:'--emp',min:45,tpl:['empathy','journey'],
+ what:T('走進候選人、用人主管與招募夥伴的真實處境。先觀察和聆聽，不急著找解法。','Step into the real situations of candidates, hiring managers and recruiters. Observe and listen before looking for solutions.'),
+ q:[T('候選人在哪一刻最想放棄這份申請？','At what moment does a candidate most want to give up on the application?'),T('各國據點的招募流程裡，藏著哪些看不見的手工作業？','Which manual steps are hidden in each site\'s hiring process?'),T('用人主管最在意的是速度、品質，還是風險？','Do hiring managers care most about speed, quality or risk?')],
+ steps:[T('分組訪談：每組訪 1 位候選人、1 位用人主管、1 位招募專員（各 15 分鐘）','Interview in groups: one candidate, one hiring manager, one recruiter (15 minutes each)'),T('把聽到的原話寫成便利貼，一張一句','Write what you heard as quotes, one per sticky note'),T('把便利貼放進同理心地圖：說／想／做／感受','Sort notes into the empathy map: says, thinks, does, feels'),T('沿著 STEP 0–4 畫出招募流程旅程與順暢度曲線','Map the hiring journey and smoothness curve across STEP 0–4')],
+ out:[T('同理心地圖 ×3 位人物','Empathy maps for 3 personas'),T('招募流程旅程地圖','Hiring process journey map')],
+ ai:T('AI 可以把訪談錄音轉成逐字稿、翻譯成工作坊語言，並標出重複出現的痛點。哪些才是真正的洞察，由人來判斷。','AI can transcribe interview recordings, translate them into the workshop language and flag recurring pain points. People decide which ones are real insights.')},
+{id:'define',c:'--def',min:30,tpl:['pov','hmw'],
+ what:T('把同理階段的大量觀察，收斂成一個清楚、以人為本的問題。問題定義得好，後面的發想才有方向。','Narrow the observations down to one clear, human-centred problem. A good problem statement gives ideation a direction.'),
+ q:[T('哪個痛點出現在最多國家、最多角色身上？','Which pain point shows up in the most countries and roles?'),T('如果只能解決一件事，候選人會選哪一件？','If we could fix only one thing, which would candidates pick?'),T('有哪些法規或公平性限制必須先講清楚？','Which legal or fairness constraints must we state up front?')],
+ steps:[T('用親和圖把便利貼分群並命名','Cluster the notes into an affinity map and name each group'),T('寫出 POV：使用者 + 需要 + 因為（洞察）','Write a POV: user + need + because (insight)'),T('把 POV 改寫成 3–5 個「我們可以如何…」問句','Reframe the POV as 3–5 How Might We questions'),T('每人 3 票，選出要發想的 HMW','Dot-vote with 3 votes each to pick the HMW to work on')],
+ out:[T('POV 觀點陳述','POV statement'),T('排序後的 HMW 問句','Ranked HMW questions'),T('限制條件清單','List of constraints')],
+ ai:T('AI 可以先做便利貼分群的初稿，並依各國法規（歐盟 AI 法案、台灣與墨西哥個資法）整理限制清單給大家討論。','AI can draft a first clustering of the notes and list constraints by country (EU AI Act, Taiwan and Mexico data-privacy law) for the group to discuss.')},
+{id:'ideate',c:'--ide',min:40,tpl:['matrix'],
+ what:T('先求量，再求質。針對選出的 HMW 大量發想，再用影響力與可行性排出 AI 介入的優先順序。','Go for quantity first, then quality. Generate many ideas for the chosen HMW, then rank where AI should step in by impact and feasibility.'),
+ q:[T('這個步驟交給 AI 之後，人可以把時間花在哪裡？','If AI takes over this step, where can people spend that time?'),T('哪些決策一定要保留給人？','Which decisions must stay with people?'),T('這個點子在 6 種語言、不同法規下都行得通嗎？','Does this idea work across six languages and different laws?')],
+ steps:[T('Crazy 8s：每人 8 分鐘畫出 8 個點子','Crazy 8s: everyone sketches 8 ideas in 8 minutes'),T('輪流分享，不批評，只追問與延伸','Share in turns; build on ideas, no criticism'),T('把點子放上優先矩陣（影響力 × 可行性）','Place ideas on the priority matrix (impact × feasibility)'),T('從「快速見效」挑 1–2 個做原型','Pick 1–2 quick wins to prototype')],
+ out:[T('點子清單','Idea list'),T('AI 介入點優先矩陣','AI opportunity priority matrix')],
+ ai:T('AI 可以當「多一位組員」，在大家卡住時提出其他產業的做法。點子的取捨仍由團隊決定。','AI can act as an extra teammate that suggests how other industries solve the problem when the group gets stuck. The team still decides what to keep.')},
+{id:'prototype',c:'--pro',min:50,tpl:['blueprint'],
+ what:T('用最低成本讓點子變得可以被體驗。把未來流程畫成服務藍圖，看清楚前台、後台與 AI 各自負責什麼。','Make the idea something people can try, at the lowest cost. Map the future process as a service blueprint so it is clear what the frontstage, backstage and AI each handle.'),
+ q:[T('候選人實際看到、碰到的是什麼？','What does the candidate actually see and touch?'),T('AI 出錯時，誰接手、怎麼補救？','When the AI gets it wrong, who takes over and how?'),T('需要哪些系統與資料才跑得起來？','Which systems and data does it need?')],
+ steps:[T('選定要做原型的旅程片段（例如：申請到錄取）','Choose the journey slice to prototype (for example, apply to offer)'),T('畫未來版服務藍圖：候選人、前台、AI、後台、支援系統','Draw the future-state blueprint: candidate, frontstage, AI, backstage, systems'),T('做紙本或可點擊原型；聊天機器人可以先用「綠野仙蹤法」由真人扮演','Build a paper or clickable prototype; a chatbot can start as a Wizard of Oz test with a person behind it'),T('標出 AI 出錯時的人工接手點','Mark where a person takes over if the AI fails')],
+ out:[T('未來版服務藍圖','Future-state service blueprint'),T('低保真原型','Low-fidelity prototype')],
+ ai:T('AI 可以快速產生各語言的畫面文字與對話腳本，讓同一個原型能同時在台灣、墨西哥、德國、保加利亞測試。','AI can generate screen copy and chatbot scripts in every language, so one prototype can be tested in Taiwan, Mexico, Germany and Bulgaria at the same time.')},
+{id:'test',c:'--tst',min:40,tpl:['testplan','feedback'],
+ what:T('把原型交給真實使用者，只觀察，不辯護。測試是為了學習，結果會帶你回到前面的階段再跑一輪。','Put the prototype in front of real users and watch without defending it. Testing is for learning, and the results send you back to earlier stages for another loop.'),
+ q:[T('使用者在哪裡停下來、皺眉或提問？','Where do users pause, frown or ask questions?'),T('他們信任 AI 給的回覆嗎？','Do they trust the AI\'s answers?'),T('成功指標有沒有往對的方向移動？','Are the success metrics moving the right way?')],
+ steps:[T('每國至少找 5 位候選人、2–3 位用人主管','Recruit at least 5 candidates and 2–3 hiring managers per country'),T('只給任務、不給說明，請對方邊做邊說出想法','Give tasks, not instructions, and ask people to think aloud'),T('即時把回饋寫進四格：喜歡／希望／疑問／新點子','Capture feedback live in four boxes: like, wish, question, idea'),T('決定：擴大、修改，還是回到定義','Decide: scale up, revise, or go back to Define')],
+ out:[T('測試計畫與結果','Test plan and results'),T('回饋捕捉表','Feedback capture grid'),T('下一輪迭代清單','Next-iteration list')],
+ ai:T('AI 可以彙整多國、多語的測試紀錄，比較不同國家使用者的反應差異。','AI can consolidate test notes across countries and languages and compare how reactions differ by country.')}
+];
+
+/* ---------- Example data ---------- */
+const PERSONAS=[
+{ini:'HR',name:T('招募專員','Recruiter'),role:T('e-offering 主要使用者・負責篩選到報到','Main e-offering user, from screening to onboarding'),
+ says:[T('104 的履歷要再轉進內部電子履歷。','CVs from 104 have to be moved into our internal e-resume system.'),T('英文、DNA、細心度、職能測驗的成績要一筆一筆對。','English, DNA, attentiveness and competency scores have to be matched one by one.')],
+ thinks:[T('這位候選人有沒有在管制名單上？','Is this candidate on the restricted list?'),T('回任或反托拉斯特例，又要翻交接手冊了。','A rehire or antitrust case means checking the handover manual again.')],
+ does:[T('在 104、電子履歷、e-offering 之間來回切換','Switches between 104, e-resume and e-offering'),T('手動維護部分管制名單（態度不當、競業管制、優離員工）','Maintains parts of the restricted list by hand (conduct, non-compete, regretted leavers)')],
+ feels:[T('重複輸入很耗時間','Re-keying data feels like wasted time'),T('怕特例處理出錯','Worried about mistakes in exception cases')],
+ pains:[T('系統之間斷點多','Many gaps between systems'),T('特例靠人記、靠手冊','Exceptions depend on memory and manuals')],
+ gains:[T('一個畫面看完候選人全貌','One view of the whole candidate'),T('規則自動檢核、人工確認','Rules checked automatically, confirmed by a person')]},
+{ini:'HM',name:T('用人主管','Hiring manager'),role:T('提出人力預算與用人申請','Raises headcount and requisitions'),
+ says:[T('我的用人申請現在跑到哪一關？','Where is my requisition right now?'),T('預算變更要多久才生效？','How long until a headcount change takes effect?')],
+ thinks:[T('想早點看到合適的人選','Wants to see suitable candidates sooner')],
+ does:[T('在 e-offering 提出外聘／內召或專案招募申請','Files external, internal or project requisitions in e-offering'),T('到系統查詢用人申請記錄','Looks up requisition history in the system')],
+ feels:[T('等待時不確定進度','Unsure of progress while waiting')],
+ pains:[T('進度不透明，只能問 HR','Little visibility; has to ask HR')],
+ gains:[T('自動推送進度摘要','Progress summaries pushed automatically')]},
+{ini:'C',name:T('候選人（IDL／DL）','Candidate (IDL / DL)'),role:T('從 104 投遞到錄用報到','From applying on 104 to onboarding'),
+ says:[T('測驗做了好幾種，做完不知道結果。','I took several tests and never heard the results.')],
+ thinks:[T('我還在流程裡嗎？','Am I still in the process?')],
+ does:[T('在 104 投遞，到場做英文／DNA／細心度／職能測驗','Applies on 104 and takes the English, DNA, attentiveness and competency tests on site')],
+ feels:[T('等核薪與 Offer 時很焦慮','Anxious while waiting for pay approval and the offer')],
+ pains:[T('不知道下一步、要等多久','Does not know the next step or how long it takes')],
+ gains:[T('清楚的下一步與時程','Clear next steps and timing')]}
+];
+const EPROMPT={says:T('他們說了什麼？寫下原話','What did they say? Write exact quotes'),thinks:T('他們在想什麼、擔心什麼？','What are they thinking or worried about?'),does:T('他們實際做了什麼？','What do they actually do?'),feels:T('他們有什麼感受？','How do they feel?'),pains:T('阻礙與挫折','Obstacles and frustrations'),gains:T('他們希望得到什麼','What they hope to get')};
+/* System types follow the process chart legend: y = e-offering, g = other internal, x = external */
+const JOURNEY={
+ actions:[T('外接人力預算系統（Edge）開啟預算；核決部門內／跨部門／總數變更','Headcount opened in the external budget system (Edge); approvals for in-dept, cross-dept and total changes'),T('一般職外聘／內召、專案招募申請、用人申請記錄查詢','External hire or internal call for general roles, project hiring requests, requisition history'),T('104 收履歷 → 電子履歷；英文、友達 DNA、細心度、職能測驗；面談','104 collects CVs → internal e-resume; English, AUO DNA, attentiveness and competency tests; interviews'),T('IDL／DL 分流；年資認定 → 薪資試算 → 核決 → Offer 發放','IDL / DL split; seniority → pay calculation → approval → offer'),T('發放錄用通知、維護報到、錄用報到查詢','Send offer letters, maintain onboarding, onboarding lookup')],
+ sys:[[['Edge','g'],['e-offering','y']],[['e-offering','y']],[['104 E-Recruiting','x'],[T('電子履歷','e-resume'),'g']],[['e-offering','y'],[T('管制名單','Restricted list'),'y'],[T('簽約金／獎金維護','Signing bonus / bonus upkeep'),'g']],[['e-offering','y'],[T('加扣項平台','Pay-items platform'),'g']]],
+ emo:[3,4,1,2,3],
+ pains:[T('資料單向串入 e-offering，預算異動可能要人工對帳','Data flows one way into e-offering, so budget changes may need manual reconciliation'),T('職缺說明可能要依據點與語言重寫','Job descriptions may need rewriting per site and language'),T('104 獨立運作；測驗結果不串入系統，需人工轉錄','104 runs standalone; test results do not flow into any system and are re-keyed'),T('回任、反托拉斯等特例依交接手冊人工判斷；管制名單部分手動維護','Rehire and antitrust exceptions follow the handover manual by hand; parts of the restricted list are maintained manually'),T('報到資料還要送加扣項平台，可能重複輸入','Onboarding data is passed on to the pay-items platform and may be keyed twice')],
+ ai:[T('預算異動自動比對與提醒','Auto-reconcile budget changes and flag gaps'),T('依用人申請生成多語職缺說明；主動推送進度','Generate multilingual job descriptions from the requisition; push progress'),T('履歷解析、測驗結果自動匯入、職能比對摘要','Parse CVs, import test results automatically, summarise competency fit'),T('年資與薪資試算建議；管制名單與特例規則檢核','Seniority and pay-calculation suggestions; restricted-list and exception checks'),T('報到文件預填；候選人多語問答；資料自動帶入加扣項平台','Pre-filled onboarding forms; multilingual candidate Q&A; data passed to pay items automatically')],
+ links:[null,T('人才推薦（貫穿全流程）；內部職務競任 → 人事異動','Talent referral (runs through the whole flow); internal job posting → personnel transfer'),null,T('管制名單管理（核薪前關聯）；Smart Report 用人＆核薪資料 Mapping','Restricted-list management (checked before pay approval); Smart Report hiring & pay data mapping'),T('加扣項平台','Pay-items platform')]
+};
+const POV_EX={user:T('每天在 104、電子履歷與 e-offering 之間作業的招募專員','Recruiters who work across 104, e-resume and e-offering every day'),need:T('從篩選到核薪都不必重複輸入資料，特例也能被系統提醒','to go from screening to pay approval without re-keying data, with exceptions flagged by the system'),why:T('履歷與測驗結果不串入系統、特例靠交接手冊，時間都花在搬資料，而不是和候選人與主管對話','CVs and test results do not flow between systems and exceptions live in a manual, so time goes into moving data instead of talking with candidates and managers')};
+const POV_PH={user:T('哪一群人？（越具體越好）','Which people? Be specific'),need:T('他們需要做到什麼？（動詞）','What do they need to do? Use a verb'),why:T('你觀察到的、令人意外的洞察','The surprising insight you observed')};
+const CONS=[T('核薪與管制名單屬敏感個資，AI 使用須符合內部資安與個資規範','Pay and restricted-list data are sensitive; AI use must meet internal security and privacy rules'),T('回任、反托拉斯特例須依規定執行，AI 只能提醒不能決定','Rehire and antitrust exceptions follow set rules; AI may flag but not decide'),T('歐盟 AI 法案將招募用 AI 列為高風險：需人工監督與透明說明','EU AI Act treats hiring AI as high-risk: human oversight and transparency required'),T('104 為外部系統，串接需確認介面與合約','104 is an external system; integration depends on its interface and contract')];
+const HMW_EX=[[T('我們可以如何讓 104 履歷與測驗結果自動進入電子履歷與 e-offering？','How might we get 104 CVs and test results into e-resume and e-offering automatically?'),7],[T('我們可以如何讓管制名單從手動維護，變成系統提醒、人工確認？','How might we turn restricted-list upkeep into system alerts with human confirmation?'),6],[T('我們可以如何讓回任、反托拉斯等特例不必再翻交接手冊？','How might we handle rehire and antitrust exceptions without digging through the handover manual?'),5],[T('我們可以如何讓用人主管隨時知道用人申請進度？','How might we let hiring managers see requisition progress at any time?'),4],[T('我們可以如何讓 6 種語言的據點使用同一套流程？','How might we run one process across sites in six languages?'),3]];
+const IDEAS=[
+ [T('測驗結果自動匯入 e-offering','Test results imported into e-offering automatically'),78,82,'y'],
+ [T('104 履歷自動解析轉入電子履歷','104 CVs parsed into e-resume automatically'),70,74,'y'],
+ [T('管制名單比對提醒（人工確認）','Restricted-list match alerts (person confirms)'),62,68,'y'],
+ [T('特例規則助理：交接手冊問答','Exception-rule assistant: ask the handover manual'),54,60,'b'],
+ [T('年資認定與薪資試算建議','Seniority and pay-calculation suggestions'),34,76,'p',T('需嚴格人工把關','Needs strict human review')],
+ [T('預算異動自動對帳','Auto-reconcile headcount changes'),26,54,'b'],
+ [T('多語職缺說明生成','Multilingual job description generator'),84,48,'g'],
+ [T('用人申請進度推送給主管','Requisition progress pushed to managers'),86,34,'g'],
+ [T('Smart Report 用問的查詢','Ask Smart Report in plain language'),62,28,'b'],
+ [T('影片面試情緒分析','Emotion analysis in video interviews'),14,14,'p',T('歐盟禁止職場情緒辨識','EU bans emotion recognition at work')]
+];
+const BP={
+ actor:[T('主管提出人力預算需求','Manager requests headcount'),T('主管在 e-offering 提出用人申請','Manager files a requisition in e-offering'),T('候選人在 104 投遞、到場測驗、面談','Candidate applies on 104, takes tests, interviews'),T('候選人等待 Offer','Candidate waits for the offer'),T('候選人收到錄用通知並報到','Candidate receives the offer letter and starts')],
+ hrCur:[T('Edge 開預算，單向串入 e-offering；核決變更','Budget opened in Edge, sent one way to e-offering; approve changes'),T('審核外聘、內召、專案申請','Review external, internal and project requisitions'),T('104 履歷轉入電子履歷；測驗成績人工登錄','Move 104 CVs into e-resume; key in test scores by hand'),T('IDL／DL 分流；年資認定 → 試算 → 核決；查交接手冊處理特例；比對管制名單','IDL / DL split; seniority → calculation → approval; check the manual for exceptions; check the restricted list'),T('發錄用通知、維護報到；資料送加扣項平台','Send offer letters, maintain onboarding; pass data to pay items')],
+ breaks:[T('單向串接，異動需人工對帳','One-way sync; changes need manual reconciliation'),null,T('104 獨立運作；測驗不串入系統','104 standalone; tests not linked to any system'),T('特例人工判斷；管制名單部分手動維護','Exceptions judged by hand; restricted list partly manual'),T('報到資料可能重複輸入','Onboarding data may be keyed twice')],
+ ai:[T('預算異動自動比對，異常時提醒','Compares headcount changes and flags gaps'),T('依申請生成多語職缺說明；推送進度給主管','Drafts multilingual job descriptions; pushes progress to the manager'),T('解析 104 履歷、自動匯入測驗結果、產生職能比對摘要','Parses 104 CVs, imports test results, summarises competency fit'),T('提出年資與薪資試算建議；檢核管制名單與特例規則','Suggests seniority and pay; checks restricted list and exception rules'),T('預填報到文件；多語回答候選人問題；資料自動帶入加扣項平台','Pre-fills onboarding forms; answers candidates in their language; passes data to pay items')],
+ aiHC:[false,false,true,true,false],
+ hrFut:[T('確認 AI 對帳結果','Confirm the AI reconciliation'),T('確認職缺說明後發布','Approve the job description and publish'),T('審閱摘要，決定面談名單','Review summaries and decide who to interview'),T('確認試算與檢核結果後送核決','Confirm calculation and checks, then send for approval'),T('處理 AI 無法回答的問題','Handle questions the AI cannot answer')],
+ sys:[T('Edge → e-offering','Edge → e-offering'),T('e-offering','e-offering'),T('104 E-Recruiting（外部）、電子履歷','104 E-Recruiting (external), e-resume'),T('e-offering、管制名單、簽約金／獎金維護、Smart Report','e-offering, restricted list, bonus upkeep, Smart Report'),T('e-offering、加扣項平台','e-offering, pay-items platform')],
+ sysFut:T('＋ AI 服務層（API 串接各系統）','+ AI service layer (APIs into each system)')
+};
+const TESTS=[
+ [T('招募專員 3 位','3 recruiters'),T('用自動匯入處理 10 位候選人的 104 履歷與測驗成績','Process 104 CVs and test scores for 10 candidates with auto-import'),T('不需人工轉錄；欄位正確率 ≥ 95%','No re-keying; field accuracy ≥ 95%')],
+ [T('核薪承辦 2 位','2 compensation specialists'),T('用試算建議與特例檢核處理 5 筆核薪（含 1 筆回任）','Handle 5 pay approvals (one rehire) with suggestions and checks'),T('試算時間減半；特例 100% 被提醒','Half the calculation time; every exception flagged')],
+ [T('用人主管 3 位','3 hiring managers'),T('從進度通知找出自己的申請卡在哪一關','Find where their requisition is from the progress update'),T('30 秒內找到，不需詢問 HR','Found within 30 s without asking HR')]
+];
+const FEED={
+ like:[T('「不用再一筆一筆對測驗成績了」（招募專員）','"No more matching test scores one by one" (recruiter)'),T('「進度一目了然」（用人主管）','"I can see the progress at a glance" (hiring manager)')],
+ wish:[T('希望看到 AI 試算的依據與規則來源','Wants to see the basis and rule source for AI pay suggestions')],
+ question:[T('管制名單比對結果由誰負責確認？','Who confirms restricted-list matches?'),T('候選人資料會送到外部 AI 服務嗎？','Does candidate data go to an external AI service?')],
+ idea:[T('把交接手冊變成可以問答的知識庫','Turn the handover manual into a searchable Q&A'),T('Smart Report 直接用問的','Ask Smart Report questions directly')]
+};
+const FPROMPT={like:T('使用者喜歡什麼？','What did users like?'),wish:T('他們希望改善什麼？','What do they wish were different?'),question:T('他們問了什麼？','What did they ask?'),idea:T('測試中冒出的新點子','New ideas from the session')};
+const NEXT_IT=T('下一輪：在薪資試算建議旁顯示依據與規則來源，並釐清管制名單比對的確認責任。','Next loop: show the basis and rule source next to pay suggestions, and settle who confirms restricted-list matches.');
+
+const SA=!!window.HDS_STANDALONE;
+const TEAM_BOARD={id:'uXjVEH-4g2o=',open:'https://miro.com/app/board/uXjVEH-4g2o=/',view:'https://miro.com/app/live-embed/uXjVEH-4g2o=/?embedMode=view_only_without_ui&moveToViewport=-2253,-461,3919,1929&embedId=440286475535'};
+function boardLink(url){const m=url.match(/miro\.com\/app\/(?:board|live-embed)\/([^/?#]+)/i);return m?'https://miro.com/app/board/'+m[1]+'/':url}
+/* ---------- State ---------- */
+const st={pov:{example:{},blank:{}},stage:-1,bp:'current',tab:'canvas',mode:'example',persona:0,
+ timers:STAGES.map(s=>({left:s.min*60,total:s.min*60,run:false,done:false})),
+ checks:STAGES.map(s=>s.out.map(()=>false)),
+ miro:STAGES.map(()=>({status:null,url:'',err:''})),
+ hmw:{example:HMW_EX.map(([q,v])=>({q,v})),blank:[]},
+ mx:{example:IDEAS.map(i=>({x:i[1],y:i[2]})),blank:[{x:30,y:70},{x:50,y:50},{x:70,y:30}]}};
+const hashIdx=()=>STAGES.findIndex(s=>'#'+s.id===location.hash);
+if(hashIdx()>=0)st.stage=hashIdx();
+
+/* ---------- Render ---------- */
+const $=id=>document.getElementById(id);
+function render(){
+ document.documentElement.lang=HTML_LANG[lang];
+ document.title=u('appName');
+ $('appName').textContent=u('appName');$('topic').textContent=u('topic');$('demoBadge').textContent=u('demo');$('langLabel').textContent=u('langLabel');
+ $('exportBtn').textContent='⇩ '+u('export');themeUI();
+ $('langSel').innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===lang?' selected':''}>${n}</option>`).join('');
+ $('langnote').innerHTML=U.langNote[lang]?`<p class="langnote">${esc(U.langNote[lang])}</p>`:'';
+ const tot=STAGES.reduce((a,s)=>a+s.min,0);
+ $('stepper').innerHTML=`<button class="step" style="--c:var(--brand)" data-go="-1"${st.stage<0?' aria-current="step"':''}><span class="n">◇</span><span class="t"><b>${esc(u('overview'))}</b><span>${esc(u('ddShort'))}</span></span></button>`+STAGES.map((s,i)=>`<button class="step" style="--c:var(${s.c})" data-go="${i}"${i===st.stage?' aria-current="step"':''}><span class="n">${i+1}</span><span class="t"><b>${esc(u(s.id))}</b><span>${esc(u('min',{n:s.min}))}</span></span></button>`).join('');
+ $('flowbar').innerHTML=STAGES.map(s=>`<i style="background:var(${s.c});flex:${s.min};opacity:${s===STAGES[st.stage]||st.stage<0?1:.35}"></i>`).join('');
+ if(st.stage<0)return renderOverview(tot);
+ const s=STAGES[st.stage];
+ document.body.style.setProperty('--sc',`var(${s.c})`);
+ saveSnaps();
+ $('main').innerHTML=`
+  <div class="stagehead"><span class="eyebrow">${esc(u('stageOf',{n:st.stage+1}))} · ${esc(u('min',{n:s.min}))}</span><h2>${esc(u(s.id))}</h2><p>${esc(tr(s.what))}</p></div>
+  <div class="tabs" role="tablist">${['canvas','guide','miro'].map(t=>`<button class="tab" role="tab" data-tab="${t}" aria-selected="${st.tab===t}">${esc(u(t))}</button>`).join('')}</div>
+  <div class="panel${st.tab==='canvas'?'':''}">${st.tab==='guide'?guideHTML(s):st.tab==='miro'?miroHTML(s):canvasHTML(s)}</div>
+  <div class="nav"><button class="btn" data-go="${st.stage-1}">${esc(st.stage===0?'← '+u('overview'):u('prev'))}</button><button class="btn pri" data-go="${st.stage+1}" ${st.stage===4?'disabled style="visibility:hidden"':''}>${esc(u('next'))}</button></div>`;
+ $('rail').innerHTML=`
+  <div class="card"><h3>${esc(u('timer'))} · ${esc(u(s.id))}</h3>
+   <div class="timer"><div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--sc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73"/></svg><div class="tt" id="tt"></div></div>
+   <div class="tbtns"><button class="btn pri" data-t="toggle" id="tgl"></button><button class="btn" data-t="add">${esc(u('add5'))}</button><button class="btn" data-t="reset">${esc(u('reset'))}</button></div></div>
+   <div class="tsub">${esc(u('suggested',{n:s.min}))}</div></div>
+  <div class="card"><h3>${esc(u('outputs'))}</h3><ul class="checks">${s.out.map((o,i)=>`<li><label><input type="checkbox" id="chk-${st.stage}-${i}" data-chk="${i}"${st.checks[st.stage][i]?' checked':''}> <span>${esc(tr(o))}</span></label></li>`).join('')}</ul></div>
+  <div class="card"><h3>${esc(u('agenda'))}</h3><ul class="agenda">${STAGES.map(x=>`<li style="--c:var(${x.c})"><span>${esc(u(x.id))}</span><span>${esc(u('min',{n:x.min}))}</span></li>`).join('')}<li class="tot"><span style="--c:transparent">${esc(u('total'))}</span><span>${esc(u('min',{n:tot}))}</span></li></ul></div>`;
+ updTimer();
+ if(st.tab==='canvas')bindMatrix();
+}
+
+const DD=[
+ {k:'ddDiscover',dir:'diverge',st:[0],d:T('走出會議室，廣泛了解招募流程裡的人、系統與斷點。','Go wide: understand the people, systems and gaps in the hiring flow.')},
+ {k:'ddDefine',dir:'converge',st:[1],d:T('把觀察收斂成一個清楚的問題，寫成 POV 與 HMW。','Narrow the findings into one clear problem, written as a POV and HMW questions.')},
+ {k:'ddDevelop',dir:'diverge',st:[2],d:T('針對 HMW 大量發想 AI 可以介入的地方，再排優先順序。','Generate many ways AI could help with the HMW, then prioritise.')},
+ {k:'ddDeliver',dir:'converge',st:[3,4],d:T('把最有價值的點子做成原型，交給真實使用者測試，再迭代。','Prototype the most valuable ideas, test them with real users, then iterate.')}
+];
+function renderOverview(tot){
+ document.body.style.setProperty('--sc','var(--brand)');
+ const seg=(pts,i,tx,ty)=>`<g class="ddp" data-go="${i}" tabindex="0" role="link" aria-label="${esc(u(STAGES[i].id))}"><polygon points="${pts}" style="fill:var(${STAGES[i].c});stroke:var(${STAGES[i].c})"/><text x="${tx}" y="${ty}" text-anchor="middle" class="ddn" style="fill:var(${STAGES[i].c})">${i+1}</text><text x="${tx}" y="${ty+26}" text-anchor="middle" class="ddl">${esc(u(STAGES[i].id))}</text></g>`;
+ const lab=(x,k,dir)=>`<text x="${x}" y="384" text-anchor="middle" class="ddph">${esc(u(k))}</text><text x="${x}" y="404" text-anchor="middle" class="dddir">${esc(u(dir))}</text>`;
+ const svg=`<svg class="dd" viewBox="0 0 1000 412" role="img" aria-label="${esc(u('ddShort'))}">
+  <text x="260" y="24" text-anchor="middle" class="ddsp">${esc(u('problemSpace'))}</text><text x="740" y="24" text-anchor="middle" class="ddsp">${esc(u('solutionSpace'))}</text>
+  <line x1="260" x2="260" y1="34" y2="44" class="ddtick"/><line x1="740" x2="740" y1="34" y2="44" class="ddtick"/>
+  ${seg('40,200 260,50 260,350',0,180,192)}${seg('260,50 480,200 260,350',1,340,192)}${seg('520,200 740,50 740,350',2,660,192)}
+  ${seg('740,50 960,200 740,200',3,800,150)}${seg('740,200 960,200 740,350',4,800,240)}
+  <line x1="480" x2="520" y1="200" y2="200" class="ddlink"/>
+  <circle cx="40" cy="200" r="7" class="ddm"/><circle cx="500" cy="200" r="9" class="ddm"/><circle cx="960" cy="200" r="7" class="ddm"/>
+  <text x="40" y="178" text-anchor="start" class="ddmk">${esc(u('ddChallenge'))}</text><text x="500" y="230" text-anchor="middle" class="ddmk">${esc(u('ddProblem'))}</text><text x="960" y="178" text-anchor="end" class="ddmk">${esc(u('ddSolution'))}</text>
+  ${lab(150,'ddDiscover','diverge')}${lab(370,'ddDefine','converge')}${lab(630,'ddDevelop','diverge')}${lab(850,'ddDeliver','converge')}
+ </svg>`;
+ const cards=DD.map(c=>`<div class="ddcard" style="--c:var(${STAGES[c.st[0]].c})"><div class="ddh"><b>${esc(u(c.k))}</b><span>${esc(u(c.dir))}</span></div><p>${esc(tr(c.d))}</p><div class="ddgo">${c.st.map(i=>`<button class="btn" data-go="${i}" style="--sc:var(${STAGES[i].c})">${i+1} · ${esc(u(STAGES[i].id))} →</button>`).join('')}</div></div>`).join('');
+ saveSnaps();
+ $('main').innerHTML=`<div class="stagehead"><span class="eyebrow">${esc(u('ddShort'))}</span><h2>${esc(u('ddTitle'))}</h2><p>${esc(u('ddIntro'))}</p></div>
+  <div class="panel board"><div class="ddscroll">${svg}</div></div>
+  <div class="ddcards">${cards}</div>
+  <div class="nav"><span></span><button class="btn pri" data-go="0">${esc(u('startBtn'))}</button></div>`;
+ $('rail').innerHTML=`<div class="card"><h3>${esc(u('agenda'))}</h3><ul class="agenda">${STAGES.map(x=>`<li style="--c:var(${x.c})"><span>${esc(u(x.id))}</span><span>${esc(u('min',{n:x.min}))}</span></li>`).join('')}<li class="tot"><span style="--c:transparent">${esc(u('total'))}</span><span>${esc(u('min',{n:tot}))}</span></li></ul></div>`;
+}
+function guideHTML(s){
+ return `<div class="guide">
+  <div><h3>${esc(u('keyQ'))}</h3><ul>${s.q.map(x=>`<li>${esc(tr(x))}</li>`).join('')}</ul></div>
+  <div><h3>${esc(u('steps'))}</h3><ol>${s.steps.map(x=>`<li>${esc(tr(x))}</li>`).join('')}</ol></div>
+  <div style="grid-column:1/-1"><h3>${esc(u('outputs'))}</h3><div class="chips">${s.out.map(x=>`<span class="chip">${esc(tr(x))}</span>`).join('')}</div></div>
+  <div class="aitip"><h3>${esc(u('aiRole'))}</h3><p>${esc(tr(s.ai))}</p></div></div>`;
+}
+function note(text,ghost,c){return `<div class="note${ghost?' ghost':''}"${c?` data-c="${c}"`:''} contenteditable="true" spellcheck="false">${esc(text)}</div>`}
+function quad(k,items,prompt,c,extra=''){
+ const ex=st.mode==='example';
+ return `<div class="quad board ${extra}"><div class="qh"><b>${esc(u(k))}</b><button class="addbtn" data-addnote="${c||''}">${esc(u('add'))}</button></div><div class="notes">${ex&&items?items.map(x=>note(tr(x),false,c)).join(''):note(tr(prompt),true)}</div></div>`;
+}
+function povVal(k){const v=st.pov[st.mode][k];return v!=null?v:(st.mode==='example'?tr(POV_EX[k]):'')}
+const SNAPS={},NOSNAP=['hmw','matrix','pov'];
+function snapKey(i,t,o={}){const pe=o.persona??st.persona,bp=o.bp??st.bp;return [i,t,st.mode,lang,t==='empathy'?pe:'',t==='blueprint'?bp:''].join('|')}
+function saveSnaps(){document.querySelectorAll('section[data-sk]').forEach(sec=>{if(!NOSNAP.includes(sec.dataset.tpl))SNAPS[sec.dataset.sk]=sec.querySelector('.secb').innerHTML})}
+function canvasHTML(s){
+ const ex=st.mode==='example';
+ let h=`<div class="ctool"><div class="seg" role="group"><button data-mode="example" aria-pressed="${ex}">${esc(u('example'))}</button><button data-mode="blank" aria-pressed="${!ex}">${esc(u('blank'))}</button></div>${ex?`<span class="sample">${esc(u('sample'))}</span>`:''}<span class="hint">${esc(u(s.id==='ideate'?'dragHint':'editHint'))}</span></div>`;
+ for(const t of s.tpl){const k=snapKey(st.stage,t);h+=`<section class="sec" data-sk="${k}" data-tpl="${t}"><h3>${esc(u(t))}</h3><div class="secb">${(!NOSNAP.includes(t)&&SNAPS[k])||TPL[t]()}</div></section>`}
+ return h;
+}
+const TPL={
+ empathy(){
+  const ex=st.mode==='example',p=PERSONAS[st.persona];
+  const ps=ex?`<div class="personas" role="group" aria-label="${esc(u('persona'))}">${PERSONAS.map((x,i)=>`<button class="persona" data-persona="${i}" aria-pressed="${i===st.persona}"><span class="av">${esc(x.ini)}</span><span><b>${esc(tr(x.name))}</b><small>${esc(tr(x.role))}</small></span></button>`).join('')}</div>`:'';
+  const d=ex?p:{};
+  return ps+`<div class="emap">${quad('says',d.says,EPROMPT.says,'y')}${quad('thinks',d.thinks,EPROMPT.thinks,'b')}${quad('does',d.does,EPROMPT.does,'g')}${quad('feels',d.feels,EPROMPT.feels,'p')}<div class="center" aria-hidden="true">${ex?esc(p.ini):'?'}</div></div>
+   <div class="pg">${quad('pains',d.pains,EPROMPT.pains,'p')}${quad('gains',d.gains,EPROMPT.gains,'g')}</div>`;
+ },
+ journey(){
+  const ex=st.mode==='example',cols=[0,1,2,3,4],W=180,N=cols.length;
+  const cell=(v,cls='')=>`<div class="${cls}" contenteditable="true" spellcheck="false">${v}</div>`;
+  const row=(k,arr,cls='')=>`<div class="rl">${esc(u(k))}</div>`+cols.map(i=>cell(ex?(arr[i]?esc(tr(arr[i])):'—'):'<span class="empty">…</span>',cls)).join('');
+  const sysRow=`<div class="rl">${esc(u('sysRow'))}</div>`+cols.map(i=>`<div>${ex?`<div class="chips">${JOURNEY.sys[i].map(([n,t])=>`<span class="syschip s-${t}">${esc(tr(n))}</span>`).join('')}</div>`:'<span class="empty">…</span>'}</div>`).join('');
+  let svg;const VW=W*N;
+  if(ex){const pts=JOURNEY.emo.map((v,i)=>[W/2+i*W,98-(v-1)*21]);
+   svg=`<svg viewBox="0 0 ${VW} 110" style="width:${VW}px" aria-label="${esc(u('smooth'))}"><line x1="0" x2="${VW}" y1="56" y2="56" stroke="var(--line)" stroke-dasharray="4 4"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--sc)" stroke-width="3" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="var(--surface)" stroke="var(--sc)" stroke-width="3"/><text x="${p[0]+12}" y="${p[1]+4}" font-size="12" fill="var(--ink-2)">${JOURNEY.emo[i]}</text>`).join('')}</svg>`;}
+  else svg=`<svg viewBox="0 0 ${VW} 110" style="width:${VW}px"><line x1="0" x2="${VW}" y1="56" y2="56" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${VW/2}" y="60" text-anchor="middle" font-size="13" fill="var(--ink-2)">${esc(u('emoHint'))}</text></svg>`;
+  const legend=ex?`<div class="legend"><span class="syschip s-y">${esc(u('lgY'))}</span><span class="syschip s-g">${esc(u('lgG'))}</span><span class="syschip s-x">${esc(u('lgX'))}</span></div>`:'';
+  return `${legend}<div class="scroll"><div class="jgrid" style="grid-template-columns:128px repeat(${N},${W}px);min-width:${128+VW}px"><div class="jh"></div>${cols.map(i=>`<div class="jh"><small>STEP ${i}</small><br>${esc(u('j'+i))}</div>`).join('')}
+   ${row('actions',JOURNEY.actions)}${sysRow}<div class="rl">${esc(u('smooth'))}</div><div class="emo" style="grid-column:span ${N}">${svg}</div>${row('pains',JOURNEY.pains,'pain')}${row('aiOpp',JOURNEY.ai,'ai')}${row('links',JOURNEY.links,'lk')}</div></div>`;
+ },
+ pov(){
+  const ex=st.mode==='example';
+  const f=(k,lab)=>`<label><span>${esc(u(lab))}</span><input id="pov-${k}-${st.mode}" data-pov="${k}" value="${esc(povVal(k))}" placeholder="${esc(tr(POV_PH[k]))}"></label>`;
+  return `<div class="pov">${f('user','povUser')}${f('need','povNeed')}${f('why','povWhy')}</div>${ex?`<div class="cons"><h3 style="font-size:12px;color:var(--ink-2);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px">${esc(u('constraints'))}</h3><div class="chips">${CONS.map(c=>`<span class="chip">${esc(tr(c))}</span>`).join('')}</div></div>`:''}`;
+ },
+ hmw(){
+  const list=[...st.hmw[st.mode]].map((h,i)=>({...h,i})).sort((a,b)=>b.v-a.v);
+  return `<ol class="hmw">${list.map(h=>`<li><span class="q">${esc(tr(h.q))}</span><button class="vote" data-vote="${h.i}" aria-label="${esc(u('votes'))}"><span class="dots">${'<i></i>'.repeat(Math.min(h.v,8))}</span>${h.v} ${esc(u('votes'))}</button></li>`).join('')}</ol>
+   <form class="hmwadd" id="hmwForm"><input id="hmwIn" placeholder="${esc(u('hmwPh'))}"><button class="btn" type="submit">${esc(u('addBtn'))}</button></form>`;
+ },
+ matrix(){
+  const ex=st.mode==='example',pos=st.mx[st.mode];
+  const notes=ex?IDEAS.map((d,i)=>`<div class="note mnote" data-c="${d[3]}" data-mi="${i}" style="left:${pos[i].x}%;top:${100-pos[i].y}%">${esc(tr(d[0]))}${d[4]?`<em>${esc(tr(d[4]))}</em>`:''}</div>`).join('')
+   :pos.map((p,i)=>`<div class="note mnote ghost" data-mi="${i}" style="left:${p.x}%;top:${100-p.y}%;background:var(--surface)">${esc(lang==='tw'||lang==='cn'?'點子 '+(i+1):'Idea '+(i+1))}</div>`).join('');
+  return `<div class="mx"><div class="mxy">${esc(u('impact'))}</div><div class="field board" id="field"><div class="q">${esc(u('qBets'))}</div><div class="q">${esc(u('qQuick'))}</div><div class="q">${esc(u('qLater'))}</div><div class="q">${esc(u('qFill'))}</div>${notes}</div><div class="mxx">${esc(u('feas'))}</div></div>`;
+ },
+ blueprint(){
+  const ex=st.mode==='example',fut=st.bp==='future',cols=[0,1,2,3,4];
+  const C=(txt,extra='')=>`<div class="cell" contenteditable="true" spellcheck="false">${ex?(txt?esc(tr(txt)):'—'):'<span class="empty">…</span>'}${ex?extra:''}</div>`;
+  const L=(k,arr,cls,ext)=>`<div class="rl">${esc(u(k))}</div>`+cols.map(i=>`<div class="${cls}">${C(arr[i],ext?ext(i):'')}</div>`).join('');
+  const hc=i=>BP.aiHC[i]?`<br><span class="hc" contenteditable="false">${esc(u('humanCheck'))}</span>`:'';
+  const brk=`<div class="rl">${esc(u('laneBreak'))}</div>`+cols.map(i=>`<div class="lane-break">${BP.breaks[i]?C(BP.breaks[i]):'<div></div>'}</div>`).join('');
+  const sysF=i=>fut?`<br><span class="hc ai-tag" contenteditable="false">${esc(tr(BP.sysFut))}</span>`:'';
+  const toggle=`<div class="seg" role="group" style="margin-bottom:12px"><button data-bp="current" aria-pressed="${!fut}">${esc(u('bpCur'))}</button><button data-bp="future" aria-pressed="${fut}">${esc(u('bpFut'))}</button></div>`;
+  const body=fut?`${L('laneHR',BP.hrFut,'')}${L('laneAI',BP.ai,'lane-ai',hc)}`:`${L('laneHR',BP.hrCur,'')}${ex?brk:''}`;
+  return `${toggle}<div class="scroll"><div class="bgrid" style="grid-template-columns:136px repeat(5,190px);min-width:1086px"><div class="bh"></div>${cols.map(i=>`<div class="bh"><small>STEP ${i}</small><br>${esc(u('j'+i))}</div>`).join('')}
+   ${L('laneActor',BP.actor,'lane-cand')}<div class="bline">${esc(u('lineInt'))}</div>${body}<div class="bline">${esc(u('lineVis'))}</div>${L('laneSys',BP.sys,'',sysF)}</div></div>`;
+ },
+ testplan(){
+  const ex=st.mode==='example';
+  const rows=ex?TESTS.map(r=>`<tr><td>${esc(tr(r[0]))}</td><td>${esc(tr(r[1]))}</td><td>${esc(tr(r[2]))}</td><td><span class="pill todo">${esc(u('todo'))}</span></td></tr>`).join('')
+   :[0,1,2].map(()=>`<tr>${'<td contenteditable="true" class="empty">…</td>'.repeat(4)}</tr>`).join('');
+  return `<div class="scroll"><table class="tp"><thead><tr><th>${esc(u('who'))}</th><th>${esc(u('task'))}</th><th>${esc(u('metric'))}</th><th>${esc(u('result'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ },
+ feedback(){
+  const ex=st.mode==='example',d=ex?FEED:{};
+  return `<div class="fgrid">${quad('like',d.like,FPROMPT.like,'g')}${quad('wish',d.wish,FPROMPT.wish,'y')}${quad('question',d.question,FPROMPT.question,'b')}${quad('idea',d.idea,FPROMPT.idea,'p')}</div>
+   <div class="iter">${ex?`<p>${esc(tr(NEXT_IT))}</p>`:'<p></p>'}<button class="btn pri" data-go="1">${esc(u('iterate'))}</button></div>`;
+ }
+};
+function miroHTML(s){
+ const m=st.miro[st.stage],tnames=s.tpl.map(t=>u(t)).join('、'),board=u('boardName',{s:u(s.id)});
+ const statusTxt=m.status==='creating'?u('creating'):m.status==='created'?u('created'):m.status==='embedded'?u('embedded'):u('notConnected');
+ let body;
+ if(SA&&m.status==='embedded'){const id=(m.url.match(/app\/(?:board|live-embed)\/([^/?#]+)/i)||[])[1];body=`<iframe class="mboard" src="https://miro.com/app/live-embed/${esc(id)}/?embedMode=view_only_without_ui" allowfullscreen title="Miro"></iframe>`}
+ else if(m.status==='created'||m.status==='embedded'){
+  body=`<div class="frames">${s.tpl.map(t=>`<div class="frame" style="margin-top:20px"><span class="ft">${esc(u(t))}</span><div class="minis">${miniNotes(t)}</div></div>`).join('')}</div>`;
+ }else{
+  body=`<div class="mactions">
+   <div class="mcard"><h4>${esc(u('miroCreate'))}</h4><p>${esc(u('miroCreateDesc',{t:tnames}))}</p><button class="btn pri" data-miro="create" ${m.status==='creating'?'disabled':''}>${esc(m.status==='creating'?u('creating'):u('miroCreate'))}</button></div>
+   <form class="mcard" id="embedForm"><h4>${esc(u('miroEmbed'))}</h4><p>${esc(u('miroEmbedDesc'))}</p><input id="miroUrl" value="${esc(m.url)}" placeholder="https://miro.com/app/board/…"><div class="err">${esc(m.err)}</div><button class="btn" type="submit">${esc(u('embedBtn'))}</button></form></div>`;
+ }
+ const on=m.status==='created'||m.status==='embedded';
+ const team=`<div class="tboard"><div class="tbh"><b>${esc(u('teamBoard'))}</b><code>miro.com/app/board/${TEAM_BOARD.id}</code></div>${SA?`<iframe class="mboard" src="${esc(TEAM_BOARD.view)}" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen title="Miro"></iframe>`:`<p>${esc(u('teamBoardDesc'))}</p>`}<div class="tbb"><a class="btn pri" href="${TEAM_BOARD.open}" target="_blank" rel="noopener">${esc(u('openMiro'))}</a><a class="btn" href="${esc(TEAM_BOARD.view)}" target="_blank" rel="noopener">${esc(u('openView'))}</a></div></div><h3 class="oth">${esc(u('otherBoards'))}</h3>`;
+ return team+`<p class="mdesc">${esc(u('miroDesc'))}</p><div class="miro"><div class="mbar"><span class="dotz"><i></i><i></i><i></i></span><b>${esc(on&&m.status==='embedded'?m.url.replace(/^https?:\/\//,''):board)}</b><span class="status${on?' on':''}">${esc(statusTxt)}</span></div>
+  <div class="mcanvas board"><div class="mtools" aria-hidden="true"><i></i><i></i><i></i><i></i></div>${body}</div>
+  ${on?`<div class="mfoot">${m.status==='embedded'?`<a class="btn" href="${esc(boardLink(m.url))}" target="_blank" rel="noopener">${esc(u('openMiro'))}</a>`:''}<button class="btn pri" data-miro="sync">${esc(u('sync'))}</button><button class="btn" data-miro="reset">${esc(u('disconnect'))}</button></div>`:''}</div>`;
+}
+function miniNotes(t){
+ const pick={empathy:[...PERSONAS[0].says,...PERSONAS[0].thinks,...PERSONAS[0].does,...PERSONAS[0].feels],journey:JOURNEY.pains,pov:Object.values(POV_EX),hmw:HMW_EX.map(h=>h[0]),matrix:IDEAS.map(i=>i[0]),blueprint:BP.ai,testplan:TESTS.map(r=>r[1]),feedback:[...FEED.like,...FEED.wish,...FEED.question]}[t]||[];
+ const cs=['--note-y','--note-b','--note-g','--note-p'];
+ return pick.map((x,i)=>`<div class="mini" style="background:var(${cs[i%4]})">${esc(tr(x))}</div>`).join('');
+}
+
+/* ---------- Timer ---------- */
+function fmt(s){const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+function updTimer(){
+ const t=st.timers[st.stage];if(!$('tt'))return;
+ $('tt').textContent=fmt(t.left);
+ $('arc').style.strokeDashoffset=326.73*(1-t.left/t.total);
+ $('ring').classList.toggle('done',t.done);
+ $('tgl').textContent=t.run?u('pause'):u('start');
+}
+setInterval(()=>{st.timers.forEach((t,i)=>{if(!t.run)return;t.left--;if(t.left<=0){t.left=0;t.run=false;t.done=true;toast(u('timeUp',{s:u(STAGES[i].id)}))}});updTimer()},1000);
+
+/* ---------- Toast ---------- */
+let tto;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(tto);tto=setTimeout(()=>el.classList.remove('show'),2600)}
+
+/* ---------- Events ---------- */
+function go(i){if(i<-1||i>4)return;st.stage=i;history.replaceState(null,'','#'+(i<0?'overview':STAGES[i].id));render();window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-go],[data-bp],[data-tab],[data-mode],[data-persona],[data-vote],[data-t],[data-miro],[data-addnote]');if(!b)return;
+ const d=b.dataset;
+ if(d.go!=null)return go(+d.go);
+ if(d.bp){st.bp=d.bp;return render()}
+ if(d.tab){st.tab=d.tab;return render()}
+ if(d.mode){st.mode=d.mode;return render()}
+ if(d.persona!=null){st.persona=+d.persona;return render()}
+ if(d.vote!=null){st.hmw[st.mode][+d.vote].v++;return render()}
+ if(d.t){const t=st.timers[st.stage];
+  if(d.t==='toggle'){if(t.left===0){t.left=t.total;t.done=false}t.run=!t.run}
+  if(d.t==='add'){t.left+=300;t.total+=300;t.done=false}
+  if(d.t==='reset'){t.total=STAGES[st.stage].min*60;t.left=t.total;t.run=false;t.done=false}
+  return updTimer()}
+ if(d.miro){const m=st.miro[st.stage],idx=st.stage;
+  if(d.miro==='create'){m.status='creating';render();setTimeout(()=>{st.miro[idx].status='created';if(st.stage===idx&&st.tab==='miro')render();toast(u('created'))},1200)}
+  if(d.miro==='sync'){toast(u('synced',{n:document.querySelectorAll('.mini').length}))}
+  if(d.miro==='reset'){st.miro[idx]={status:null,url:'',err:''};render()}
+  return}
+ if(d.addnote!=null){const box=b.closest('.quad').querySelector('.notes');box.querySelectorAll('.note.ghost').forEach(n=>n.remove());
+  const n=document.createElement('div');n.className='note';if(d.addnote)n.dataset.c=d.addnote;n.contentEditable='true';n.spellcheck=false;n.dataset.ph=u('newNote');box.appendChild(n);n.focus()}
+});
+document.addEventListener('focusin',e=>{const n=e.target.closest&&e.target.closest('.note.ghost:not(.mnote)');if(n){n.classList.remove('ghost');n.textContent=''}});
+document.addEventListener('change',e=>{
+ if(e.target.id==='langSel'){lang=e.target.value;try{localStorage.setItem('hds-lang',lang)}catch(_){}render()}
+ if(e.target.dataset.chk!=null)st.checks[st.stage][+e.target.dataset.chk]=e.target.checked;
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id==='hmwForm'){const v=$('hmwIn').value.trim();if(!v)return;st.hmw[st.mode].push({q:v,v:0});render();$('hmwIn')&&$('hmwIn').focus()}
+ if(e.target.id==='embedForm'){const m=st.miro[st.stage];let v=$('miroUrl').value.trim();const src=v.match(/src="([^"]+)/);if(src)v=src[1];v=v.split(/%22|"|\s/)[0].replace(/&amp;/g,'&');m.url=v;
+  if(!/^(https?:\/\/)?(www\.)?miro\.com\/app\/(board|live-embed)\/[\w=-]+/i.test(v)){m.err=u('miroBad');return render()}
+  m.err='';m.status='embedded';render();toast(u('embedded'))}
+});
+window.addEventListener('hashchange',()=>{const ov=location.hash==='#overview',i=ov?-1:hashIdx();if((ov||i>=0)&&i!==st.stage){st.stage=i;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('g[data-go]'))go(+e.target.dataset.go)});
+
+/* Matrix drag */
+function bindMatrix(){
+ const f=$('field');if(!f)return;
+ f.querySelectorAll('.mnote').forEach(n=>{
+  n.addEventListener('pointerdown',ev=>{
+   ev.preventDefault();n.setPointerCapture(ev.pointerId);n.classList.add('drag');
+   const r=f.getBoundingClientRect(),i=+n.dataset.mi;
+   const mv=e=>{const x=Math.min(96,Math.max(4,(e.clientX-r.left)/r.width*100)),y=Math.min(94,Math.max(6,(e.clientY-r.top)/r.height*100));
+    n.style.left=x+'%';n.style.top=y+'%';st.mx[st.mode][i]={x,y:100-y}};
+   const up=()=>{n.classList.remove('drag');n.removeEventListener('pointermove',mv);n.removeEventListener('pointerup',up);n.removeEventListener('pointercancel',up)};
+   n.addEventListener('pointermove',mv);n.addEventListener('pointerup',up);n.addEventListener('pointercancel',up);
+  });
+ });
+}
+/* Theme */
+const HOST_THEME=document.documentElement.getAttribute('data-theme');
+let theme='auto';try{theme=localStorage.getItem('hds-theme')||'auto'}catch(e){}
+function applyTheme(){const r=document.documentElement;if(theme==='auto'){HOST_THEME?r.setAttribute('data-theme',HOST_THEME):r.removeAttribute('data-theme')}else r.setAttribute('data-theme',theme)}
+function themeUI(){const b=$('themeBtn');b.textContent=u(theme==='auto'?'themeAuto':theme==='light'?'themeLight':'themeDark');b.title=u('themeLbl');b.setAttribute('aria-label',u('themeLbl')+': '+b.textContent)}
+$('themeBtn').addEventListener('click',()=>{theme=theme==='auto'?'light':theme==='light'?'dark':'auto';try{localStorage.setItem('hds-theme',theme)}catch(e){}applyTheme();themeUI()});
+applyTheme();
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.pov;if(k)st.pov[st.mode][k]=e.target.value});
+
+/* Export to Markdown */
+const cl=t=>t.replace(/\s+/g,' ').replace(/^…$/,'').trim();
+const mdc=t=>cl(t).replace(/\|/g,'\\|');
+function mdTable(head,rows){return ['| '+head.map(mdc).join(' | ')+' |','|'+head.map(()=>' --- ').join('|')+'|',...rows.map(r=>'| '+r.map(mdc).join(' | ')+' |')]}
+function htmlFor(i,t,o){const k=snapKey(i,t,o);if(SNAPS[k])return SNAPS[k];const sv={p:st.persona,b:st.bp};if(o&&o.persona!=null)st.persona=o.persona;if(o&&o.bp)st.bp=o.bp;const h=TPL[t]();st.persona=sv.p;st.bp=sv.b;return h}
+function txt(el){const t=el.cloneNode(true);t.querySelectorAll('br').forEach(b=>b.replaceWith(' '));t.querySelectorAll('.syschip,.hc').forEach((x,j)=>x.before(j||x.classList.contains('hc')?'、':''));return cl(t.textContent)}
+function walkGrid(g,hc,emoVals){const head=[...g.querySelectorAll(':scope>.'+hc)].map(txt);const rows=[];let cur=null;
+ for(const c of g.children){if(c.classList.contains(hc)||c.classList.contains('bline'))continue;if(c.classList.contains('rl')){cur=[cl(c.textContent)];rows.push(cur);continue}if(!cur)continue;
+  if(c.classList.contains('emo'))emoVals.forEach(v=>cur.push(String(v)));else cur.push(txt(c).replace(/^—$/,''))}
+ return mdTable(head.length?head:[''],rows)}
+function quadsMD(d){const L=[];d.querySelectorAll('.quad').forEach(q=>{const n=[...q.querySelectorAll('.note:not(.ghost)')].map(x=>cl(x.textContent)).filter(Boolean);L.push('**'+cl(q.querySelector('.qh b').textContent)+'**');L.push(...(n.length?n.map(x=>'- '+x):['- ']));L.push('')});return L}
+function extract(i,t){const ex=st.mode==='example',L=[],D=h=>{const d=document.createElement('div');d.innerHTML=h;return d};
+ if(t==='empathy'){(ex?[0,1,2]:[st.persona]).forEach(p=>{if(ex)L.push('#### '+tr(PERSONAS[p].name)+'（'+tr(PERSONAS[p].role)+'）','');L.push(...quadsMD(D(htmlFor(i,t,{persona:p}))))})}
+ else if(t==='feedback')L.push(...quadsMD(D(htmlFor(i,t))));
+ else if(t==='journey'){const g=D(htmlFor(i,t)).querySelector('.jgrid');L.push(...walkGrid(g,'jh',ex?JOURNEY.emo:[0,1,2,3,4].map(()=>'')))}
+ else if(t==='blueprint'){['current','future'].forEach(b=>{L.push('#### '+u(b==='current'?'bpCur':'bpFut'),'');L.push(...walkGrid(D(htmlFor(i,t,{bp:b})).querySelector('.bgrid'),'bh',[]),'')})}
+ else if(t==='testplan'){const d=D(htmlFor(i,t));const head=[...d.querySelectorAll('th')].map(x=>x.textContent);const rows=[...d.querySelectorAll('tbody tr')].map(r=>[...r.cells].map(c=>c.textContent));L.push(...mdTable(head,rows))}
+ else if(t==='pov'){[['user','povUser'],['need','povNeed'],['why','povWhy']].forEach(([k,lab])=>L.push('- **'+u(lab)+'**：'+povVal(k)))}
+ else if(t==='hmw'){[...st.hmw[st.mode]].sort((a,b)=>b.v-a.v).forEach(h=>L.push('- '+tr(h.q)+'（'+h.v+' '+u('votes')+'）'))}
+ else if(t==='matrix'){const pos=st.mx[st.mode],names=ex?IDEAS.map(d=>tr(d[0])):pos.map((_,j)=>'Idea '+(j+1));const g={qQuick:[],qBets:[],qFill:[],qLater:[]};
+  pos.forEach((p,j)=>g[p.x>=50?(p.y>=50?'qQuick':'qFill'):(p.y>=50?'qBets':'qLater')].push(names[j]+' (x '+Math.round(p.x)+', y '+Math.round(p.y)+')'));
+  Object.keys(g).forEach(k=>{L.push('**'+u(k)+'**');L.push(...(g[k].length?g[k].map(x=>'- '+x):['- ']));L.push('')})}
+ return L}
+function exportMD(){saveSnaps();const L=['# '+u('appName'),'',u('topic'),'','- '+u('exportDate')+'：'+new Date().toLocaleString(HTML_LANG[lang]),'- '+u('modeLbl')+'：'+u(st.mode==='example'?'example':'blank'),''];
+ STAGES.forEach((s,i)=>{L.push('## '+(i+1)+'. '+u(s.id),'');s.tpl.forEach(t=>{L.push('### '+u(t),'');L.push(...extract(i,t),'')});
+  const dn=s.out.filter((o,j)=>st.checks[i][j]).map(o=>tr(o));if(dn.length)L.push('**'+u('outputs')+'**（'+u('done')+'）：'+dn.join('、'),'')});
+ return L.join('\n').replace(/\n{3,}/g,'\n\n')}
+$('exportBtn').addEventListener('click',()=>{$('exTitle').textContent=u('exportTitle');$('exDesc').textContent=u('exportDesc');$('exCopy').textContent=u('copy');$('exDl').textContent=u('download');$('exClose').textContent=u('close');$('exMsg').textContent='';$('exText').value=exportMD();$('exportModal').hidden=false;$('exCopy').focus()});
+if(SA){const d=$('exDl');d.hidden=false;d.addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('exText').value],{type:'text/markdown'}));a.download='workshop-'+new Date().toISOString().slice(0,10)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})}
+$('exClose').addEventListener('click',()=>{$('exportModal').hidden=true});
+$('exportModal').addEventListener('click',e=>{if(e.target.id==='exportModal')$('exportModal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('exportModal').hidden=true});
+$('exCopy').addEventListener('click',()=>{const ta=$('exText');const fb=()=>{ta.focus();ta.select();$('exMsg').textContent=u('copyFail')};
+ try{navigator.clipboard.writeText(ta.value).then(()=>{$('exMsg').textContent=u('copied')},fb)}catch(e){fb()}});
+render();
+</script>
+</body>
+</html>
