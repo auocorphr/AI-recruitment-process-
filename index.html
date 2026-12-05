@@ -648,7 +648,7 @@ const FPROMPT={like:T('使用者喜歡什麼？','What did users like?'),wish:T(
 const NEXT_IT=T('下一輪：在薪資試算建議旁顯示依據與規則來源，並釐清管制名單比對的確認責任。','Next loop: show the basis and rule source next to pay suggestions, and settle who confirms restricted-list matches.');
 
 const SA=!!window.HDS_STANDALONE;
-const TEAM_BOARD={id:'uXjVEH-4g2o=',open:'https://miro.com/app/board/uXjVEH-4g2o=/',view:'https://miro.com/app/live-embed/uXjVEH-4g2o=/?embedMode=view_only_without_ui&moveToViewport=-2253,-461,3919,1929&embedId=440286475535'};
+const TEAM_BOARD={id:'uXjVEH-4g2o=',open:'https://miro.com/app/board/uXjVEH-4g2o=/',view:'https://miro.com/app/live-embed/uXjVEH-4g2o=/?embedMode=view_only_without_ui&moveToViewport=-2253,-461,3919,1929&embedId=440286475535',edit:'https://miro.com/app/live-embed/uXjVEH-4g2o=/?moveToViewport=-2253,-461,3919,1929&embedId=440286475535&autoplay=true'};
 function boardLink(url){const m=url.match(/miro\.com\/app\/(?:board|live-embed)\/([^/?#]+)/i);return m?'https://miro.com/app/board/'+m[1]+'/':url}
 /* ---------- State ---------- */
 const st={pov:{example:{},blank:{}},stage:-1,bp:'current',tab:'canvas',mode:'example',persona:0,
@@ -823,7 +823,7 @@ function miroHTML(s){
  const m=st.miro[st.stage],tnames=s.tpl.map(t=>u(t)).join('、'),board=u('boardName',{s:u(s.id)});
  const statusTxt=m.status==='creating'?u('creating'):m.status==='created'?u('created'):m.status==='embedded'?u('embedded'):u('notConnected');
  let body;
- if(SA&&m.status==='embedded'){const id=(m.url.match(/app\/(?:board|live-embed)\/([^/?#]+)/i)||[])[1];body=`<iframe class="mboard" src="https://miro.com/app/live-embed/${esc(id)}/?embedMode=view_only_without_ui" allowfullscreen title="Miro"></iframe>`}
+ if(SA&&m.status==='embedded'){const id=(m.url.match(/app\/(?:board|live-embed)\/([^/?#]+)/i)||[])[1];body=`<iframe class="mboard" src="https://miro.com/app/live-embed/${esc(id)}/?autoplay=true" allowfullscreen title="Miro"></iframe>`}
  else if(m.status==='created'||m.status==='embedded'){
   body=`<div class="frames">${s.tpl.map(t=>`<div class="frame" style="margin-top:20px"><span class="ft">${esc(u(t))}</span><div class="minis">${miniNotes(t)}</div></div>`).join('')}</div>`;
  }else{
@@ -832,7 +832,7 @@ function miroHTML(s){
    <form class="mcard" id="embedForm"><h4>${esc(u('miroEmbed'))}</h4><p>${esc(u('miroEmbedDesc'))}</p><input id="miroUrl" value="${esc(m.url)}" placeholder="https://miro.com/app/board/…"><div class="err">${esc(m.err)}</div><button class="btn" type="submit">${esc(u('embedBtn'))}</button></form></div>`;
  }
  const on=m.status==='created'||m.status==='embedded';
- const team=`<div class="tboard"><div class="tbh"><b>${esc(u('teamBoard'))}</b><code>miro.com/app/board/${TEAM_BOARD.id}</code></div>${SA?`<iframe class="mboard" src="${esc(TEAM_BOARD.view)}" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen title="Miro"></iframe>`:`<p>${esc(u('teamBoardDesc'))}</p>`}<div class="tbb"><a class="btn pri" href="${TEAM_BOARD.open}" target="_blank" rel="noopener">${esc(u('openMiro'))}</a><a class="btn" href="${esc(TEAM_BOARD.view)}" target="_blank" rel="noopener">${esc(u('openView'))}</a></div></div><h3 class="oth">${esc(u('otherBoards'))}</h3>`;
+ const team=`<div class="tboard"><div class="tbh"><b>${esc(u('teamBoard'))}</b><code>miro.com/app/board/${TEAM_BOARD.id}</code></div>${SA?`<iframe class="mboard" src="${esc(TEAM_BOARD.edit)}" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen title="Miro"></iframe>`:`<p>${esc(u('teamBoardDesc'))}</p>`}<div class="tbb"><a class="btn pri" href="${TEAM_BOARD.open}" target="_blank" rel="noopener">${esc(u('openMiro'))}</a><a class="btn" href="${esc(TEAM_BOARD.view)}" target="_blank" rel="noopener">${esc(u('openView'))}</a></div></div><h3 class="oth">${esc(u('otherBoards'))}</h3>`;
  return team+`<p class="mdesc">${esc(u('miroDesc'))}</p><div class="miro"><div class="mbar"><span class="dotz"><i></i><i></i><i></i></span><b>${esc(on&&m.status==='embedded'?m.url.replace(/^https?:\/\//,''):board)}</b><span class="status${on?' on':''}">${esc(statusTxt)}</span></div>
   <div class="mcanvas board"><div class="mtools" aria-hidden="true"><i></i><i></i><i></i><i></i></div>${body}</div>
   ${on?`<div class="mfoot">${m.status==='embedded'?`<a class="btn" href="${esc(boardLink(m.url))}" target="_blank" rel="noopener">${esc(u('openMiro'))}</a>`:''}<button class="btn pri" data-miro="sync">${esc(u('sync'))}</button><button class="btn" data-miro="reset">${esc(u('disconnect'))}</button></div>`:''}</div>`;
